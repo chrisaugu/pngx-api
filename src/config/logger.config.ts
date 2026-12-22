@@ -3,6 +3,10 @@ import pino from "pino";
 import chalk from "chalk";
 import { format, transports, config, addColors } from "winston";
 import path from "node:path";
+import fs from "node:fs";
+
+const logsDirectory = path.resolve(process.cwd(), "logs");
+fs.mkdirSync(logsDirectory, { recursive: true });
 
 const consoleFormat = format.printf(({ level, message, timestamp, stack }) => {
   return `${timestamp} [${level.toString()}]: ${stack || message}`;
@@ -52,7 +56,7 @@ const winstonConfig = {
     }),
     // Error log (only errors)
     new transports.File({
-      filename: "./logs/error.log",
+      filename: path.join(logsDirectory, "error.log"),
       level: "error",
       format: format.combine(
         format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
@@ -63,7 +67,7 @@ const winstonConfig = {
     // new transports.File({ filename: "./logs/combined.log" }),
     // Daily rotating file transport
     new transports.DailyRotateFile({
-      filename: "logs/application-%DATE%.log",
+      filename: path.join(logsDirectory, "application-%DATE%.log"),
       datePattern: "YYYY-MM-DD",
       zippedArchive: true,
       maxSize: "20m",
@@ -89,12 +93,12 @@ const winstonConfig = {
   ),
   exceptionHandlers: [
     new transports.File({
-      filename: path.resolve(process.cwd(), "../logs/exception.log"),
+      filename: path.join(logsDirectory, "exception.log"),
     }),
   ],
   rejectionHandlers: [
     new transports.File({
-      filename: path.resolve(process.cwd(), "../logs/rejections.log"),
+      filename: path.join(logsDirectory, "rejections.log"),
     }),
   ],
 };
@@ -121,7 +125,7 @@ const apiUsageConfig = {
       // ),
     }),
     new transports.File({
-      filename: path.resolve(process.cwd(), "../logs/api-usage.log"),
+      filename: path.join(logsDirectory, "api-usage.log"),
     }),
   ],
 };

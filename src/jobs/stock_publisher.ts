@@ -1,6 +1,7 @@
+export {};
 const { parentPort } = require("node:worker_threads");
-const { getStockData, getQuotes, getTickers } = require("../mockStockApi");
-const { createRedisIoClient } = require("../libs/redis");
+const { getStockData, getQuotes, getTickers } = require("../mockStockApi.js");
+const { createRedisIoClient } = require("../libs/redis.js");
 
 const publisher = createRedisIoClient();
 const TIMEOUT = 2000;
@@ -11,7 +12,7 @@ const run = async () => {
 
   // Abort retrying if the resource doesn't exist
   if (response.status === 404) {
-    throw new AbortError(response.statusText);
+    throw new Error(response.statusText);
   }
 
   return response.blob();
@@ -44,7 +45,7 @@ if (parentPort) parentPort.postMessage("done");
 //     });
 // }
 
-publisher.on("error", async (err) => {
+publisher.on("error", async (err: Error) => {
   console.error("Redis error:", err);
   await publisher.quit();
   process.exit();
@@ -57,7 +58,7 @@ process.on("SIGINT", async () => {
 setInterval(() => {
   const stocks = getStockData();
 
-  stocks.forEach((stock) => {
+  stocks.forEach((stock: any) => {
     publisher.publish(`stocks:${stock.ticker}`, JSON.stringify(stock));
   });
 }, TIMEOUT);
@@ -65,7 +66,7 @@ setInterval(() => {
 setInterval(async () => {
   const tickers = await getTickers();
 
-  tickers.forEach((ticker) => {
+  tickers.forEach((ticker: any) => {
     publisher.publish(`tickers:${ticker.symbol}`, JSON.stringify(ticker));
   });
 }, TIMEOUT);
@@ -73,7 +74,7 @@ setInterval(async () => {
 setInterval(async () => {
   const quotes = await getQuotes();
   // publisher.publish("quotes:*", JSON.stringify({ ticker: "PNGX", price: 12.45 }));
-  quotes.forEach((quote) => {
+  quotes.forEach((quote: any) => {
     publisher.publish(`quotes:${quote.code}`, JSON.stringify(quote));
   });
 }, TIMEOUT);

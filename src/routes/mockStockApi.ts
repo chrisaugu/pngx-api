@@ -1,6 +1,6 @@
-import { initDatabase } from "../database";
-import { Stock, Ticker } from "../models/index";
-import { SYMBOLS } from "../constants";
+import { initDatabase } from "../database.js";
+import { Stock, Ticker } from "../models/index.js";
+import { SYMBOLS } from "../constants.js";
 
 initDatabase()
   .on("connected", function () {

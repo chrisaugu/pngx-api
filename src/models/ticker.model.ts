@@ -1,5 +1,5 @@
 import mongoose, { HydratedDocument } from "mongoose";
-import { ITicker } from "../types/nuku";
+import { ITicker } from "../types/nuku.js";
 
 /**
  * this model is used to store tickers of stocks. It is a time-series data. The collection is populated by

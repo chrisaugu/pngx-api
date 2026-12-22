@@ -1,11 +1,11 @@
-import { createRedisIoClient } from "./libs/redis";
+import { createRedisIoClient } from "./libs/redis.js";
 const redis = createRedisIoClient();
 
 // await this.client.set('user', name);
 // const result = await this.client.get('user');
 // return JSON.stringify(result);
 
-redis.on("error", async (err) => {
+redis.on("error", async (err: Error) => {
   console.error("Redis error:", err);
   await redis.quit();
   process.exit();

@@ -1,4 +1,4 @@
-import { env } from "../utils";
+import { env } from "../utils/index.js";
 
 export const ORIGINAL_URL = "http://localhost:3000";
 export const ALLOWED_IP_LIST = [

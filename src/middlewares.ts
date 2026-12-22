@@ -9,9 +9,14 @@ import path from "path";
 import createError from "http-errors";
 import mcache from "memory-cache";
 import requestIp from "request-ip";
-import { ALLOWED_IP_LIST, ORIGINAL_URL } from "./config/index";
-import { winstonLogger as logger, apiUsageLogger } from "./libs/logger";
-import { getRedisClient } from "./libs/redis";
+import { ALLOWED_IP_LIST, ORIGINAL_URL } from "./config/index.js";
+import { winstonLogger as logger, apiUsageLogger } from "./libs/logger.js";
+import { getRedisClient } from "./libs/redis.js";
+import { RedisArgument } from "redis";
+import axios from "axios";
+
+const logsDirectory = path.resolve(process.cwd(), "logs");
+fs.mkdirSync(logsDirectory, { recursive: true });
 
 const ipMiddleware = function (
   req: Request,
@@ -75,7 +80,7 @@ export const error404Handler = function error404Handler(
 };
 
 export const errorHandler = function errorHandler(
-  err,
+  err: { status: string; message: string; stack: string },
   req: Request,
   res: Response,
   next: NextFunction,
@@ -87,7 +92,7 @@ export const errorHandler = function errorHandler(
   );
 
   // render the error page
-  res.status(err.status || 500);
+  res.status(parseInt(err.status) || 500);
 
   var html = "<!DOCTYPE html>";
   html += "<html>";
@@ -122,7 +127,7 @@ export const errorLogHandler = function errorLogHandler(
 
 // Create a write stream for morgan (in append mode)
 const accessLogStream = fs.createWriteStream(
-  path.join(import.meta.dirname, "logs", "access.log"),
+  path.join(logsDirectory, "access.log"),
   { flags: "a" },
 );
 
@@ -160,7 +165,7 @@ export const morganCombinedMiddlware = morgan("combined", {
   stream: morganStream,
   skip: function (req, res) {
     // Skip logging for health check endpoint
-    return req.path === "/health" || req.method === "OPTIONS";
+    return req.url === "/health" || req.method === "OPTIONS";
   },
 });
 export const morganMiddlware = morgan(morganFormat, { stream: morganStream });
@@ -192,21 +197,21 @@ export const rateLimitMiddleware = setRateLimit({
   skip: (req) => ALLOWED_IP_LIST.includes(req.ip),
 });
 
-export const rateLimit = function rateLimit(
+export const rateLimit = async function rateLimit(
   req: Request,
   res: Response,
   next: NextFunction,
 ) {
   var id = req.user._id;
-  const redisClient = getRedisClient();
+  const redisClient: any = await getRedisClient();
 
   var limit = new RateLimiter({ id, db: redisClient });
   limit.get(function (err, limit) {
     if (err) return next(err);
 
-    res.set("X-RateLimit-Limit", limit.total);
-    res.set("X-RateLimit-Remaining", limit.remaining - 1);
-    res.set("X-RateLimit-Reset", limit.reset);
+    res.set("X-RateLimit-Limit", String(limit.total));
+    res.set("X-RateLimit-Remaining", String(limit.remaining - 1));
+    res.set("X-RateLimit-Reset", String(limit.reset));
 
     // all good
     logger.debug("remaining %s/%s %s", limit.remaining - 1, limit.total, id);
@@ -215,31 +220,37 @@ export const rateLimit = function rateLimit(
     // not good
     var delta = (limit.reset * 1000 - Date.now()) | 0;
     var after = (limit.reset - Date.now() / 1000) | 0;
-    res.set("Retry-After", after);
-    res.send(429, "Rate limit exceeded, retry in " + ms(delta, { long: true }));
+    res.set("Retry-After", String(after));
+    res
+      .status(429)
+      .send("Rate limit exceeded, retry in " + ms(delta, { long: true }));
   });
 };
 
-var emailBasedRatelimit = new RateLimiter({
-  db: getRedisClient(),
-  duration: 60000,
-  max: 10,
-  id: function (context) {
-    return context.body.email;
-  },
-});
+function ms(d: number, props: any) {
+  return d * 10;
+}
 
-var ipBasedRatelimit = new RateLimiter({
-  db: getRedisClient(),
-  duration: 60000,
-  max: 10,
-  id: (context) => {
-    return context.ip as string;
-  },
-});
+// var emailBasedRatelimit = new RateLimiter({
+//   db: getRedisClient(),
+//   duration: 60000,
+//   max: 10,
+//   id: function (context: { body: { email: any; }; }) {
+//     return context.body.email;
+//   },
+// });
 
-export const rateLimitedRequest = (url, callback) => {
-  const requestQueue = [];
+// var ipBasedRatelimit = new RateLimiter({
+//   db: getRedisClient(),
+//   duration: 60000,
+//   max: 10,
+//   id: (context: { ip: string; }) => {
+//     return context.ip as string;
+//   },
+// });
+
+export const rateLimitedRequest = (url: any, callback: any) => {
+  const requestQueue: { url: any; callback: any }[] = [];
   let lastRequestTime = 0;
 
   return () => {
@@ -252,17 +263,17 @@ export const rateLimitedRequest = (url, callback) => {
       const { url, callback } = requestQueue.shift();
       axios
         .get(url)
-        .then((response) => callback(null, response.data))
-        .catch((error) => callback(error));
+        .then((response: { data: any }) => callback(null, response.data))
+        .catch((error: any) => callback(error));
 
       lastRequestTime = Date.now();
     }, delay);
   };
 };
 
-export const versionMiddleware = function (version) {
+export const versionMiddleware = function (version: string | semver.SemVer) {
   return function (req: Request, res: Response, next: NextFunction) {
-    if (semver.gte(req.headers["x-version"], version)) {
+    if (semver.gte(req.headers["x-version"] as string, version)) {
       return next();
     }
     return next("route"); // skip to the next route
@@ -271,7 +282,7 @@ export const versionMiddleware = function (version) {
 
 // Create a write stream for morgan (in append mode)
 const apiUsageLogStream = fs.createWriteStream(
-  path.join(import.meta.dirname, "logs", "api-usage.log"),
+  path.join(logsDirectory, "api-usage.log"),
   { flags: "a" },
 );
 // Log api usage
@@ -326,12 +337,12 @@ export const cache = (duration = 60) => {
       return;
     } else {
       res.setHeader("X-Cache", "MISS");
-      res.jsonResponse = res.json;
+      res.jsonResponse = res.json.bind(res);
 
       res.json = (body) => {
         mcache.put(key, body, TTL);
 
-        res.jsonResponse(body);
+        return res.jsonResponse(body);
       };
       next();
     }
@@ -344,60 +355,24 @@ export const cache = (duration = 60) => {
  */
 export const cacheMiddleware = async (duration = 1) => {
   const client = await getRedisClient();
-
-  // Define a caching function
-  function cacheData(key, data) {
-    client.set(key, data, (err, reply) => {
-      if (err) {
-        console.error(err);
-      } else {
-        console.log(`Cached data for key ${key}`);
-      }
-    });
-  }
-
-  // Define a function to retrieve cached data
-  function getCachedData(key) {
-    client.get(key, (err, reply) => {
-      if (err) {
-        console.error(err);
-      } else {
-        console.log(`Retrieved cached data for key ${key}`);
-        return reply;
-      }
-    });
-  }
-
-  // Define a function to invalidate cached data
-  function invalidateCachedData(key) {
-    client.del(key, (err, reply) => {
-      if (err) {
-        console.error(err);
-      } else {
-        console.log(`Invalidated cached data for key ${key}`);
-      }
-    });
-  }
-
-  return (req: Request, res: Response, next: NextFunction) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
     const key = req.originalUrl;
-
-    client.get(key, (err, data) => {
-      if (err) throw err;
-
-      if (data) {
-        res.json(JSON.parse(data));
+    try {
+      const data = await client.get(key);
+      if (data !== null) {
+        res.json(JSON.parse(String(data)));
         return;
       } else {
-        res.jsonResponse = res.json;
-        res.json = (body) => {
-          // Cache data for 1 hour (3600 seconds)
-          client.setex(key, duration * 1000, JSON.stringify(body));
-          res.jsonResponse(body);
+        res.jsonResponse = res.json.bind(res);
+        res.json = function (body) {
+          void client.set(key, JSON.stringify(body), { EX: duration * 60 });
+          return res.jsonResponse(body);
         };
         next(); // Proceed to route handler if no cache
       }
-    });
+    } catch (error) {
+      next(error);
+    }
   };
 };
 
@@ -418,7 +393,7 @@ const cacheData = async (expireTime = 3600) => {
       // Check if cache exists
       const cachedData = await client.get(cacheKey);
 
-      if (cachedData) {
+      if (typeof cachedData == "string") {
         console.log(`Cache hit for ${cacheKey}`);
         return res.json(JSON.parse(cachedData));
       }
@@ -446,7 +421,7 @@ const cacheData = async (expireTime = 3600) => {
 };
 
 // Clear cache helper
-const clearCache = async (pattern) => {
+const clearCache = async (pattern: RedisArgument) => {
   const client = await getRedisClient();
   try {
     const keys = await client.keys(pattern);
@@ -461,3 +436,18 @@ const clearCache = async (pattern) => {
 
 // Clear the list cache when a new student is added
 // await clearCache('students:/api/students*');
+
+export function apiResponse(req: Request, res: Response, next: NextFunction) {
+  /**
+   * Send a success response
+   */
+  res.success = (data = null, message = "Success", statusCode = 200) => {
+    return res.status(statusCode).json({
+      success: true,
+      message,
+      data,
+      timestamp: new Date().toISOString(),
+    });
+  };
+  next();
+}

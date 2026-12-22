@@ -5,7 +5,7 @@ import url from "url";
 import { randomUUID } from "crypto";
 import { parse } from "querystring";
 import { isUint8Array } from "util/types";
-import { winstonLogger as logger } from "../libs/logger";
+import { winstonLogger as logger } from "../libs/logger.js";
 import jwt from "jsonwebtoken";
 
 /**

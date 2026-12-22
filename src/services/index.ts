@@ -1,18 +1,18 @@
 import { isToday } from "date-fns/isToday";
 import { isWeekend } from "date-fns/isWeekend";
-import { SYMBOLS, COMPANIES, LOCAL_TIMEZONE } from "../constants";
-import { Stock, Company, Indices, News } from "../models/index";
-import holidays from "../data/trade_holidays.json";
+import { SYMBOLS, COMPANIES, LOCAL_TIMEZONE } from "../constants.js";
+import { Stock, Company, Indices, News } from "../models/index.js";
+import holidays from "../data/trade_holidays.json" with { type: "json" };
 import { isSameDay } from "date-fns/isSameDay";
 import {
   QuoteFilters,
-  APIResponse,
+  ApiResponse,
   NewsFilters,
   ICompany,
   IQuote,
   INews,
-} from "@/types/nuku";
-import { winstonLogger as logger } from "../libs/logger";
+} from "../types/nuku.js";
+import { winstonLogger as logger } from "../libs/logger.js";
 
 /**
  * Get all companies
@@ -72,7 +72,7 @@ async function getCompanies(
  */
 async function createCompany(
   update: Partial<ICompany> = {},
-): Promise<APIResponse<ICompany>> {
+): Promise<ApiResponse<ICompany>> {
   try {
     logger.info("Adding company");
     // const gfs = new Grid(mongoose.connection.db, mongoose.mongo);
@@ -112,7 +112,7 @@ async function createCompany(
  */
 async function getCompanyByTicker(
   filters: QuoteFilters,
-): Promise<APIResponse<ICompany>> {
+): Promise<ApiResponse<ICompany>> {
   const stockTicker = filters.code;
 
   const company = await Company.findOne({ ticker: stockTicker });
@@ -525,9 +525,9 @@ async function getQuotes(filters: QuoteFilters = {}) {
 /**
  * Get stock by code
  * @param {QuoteFilters} filters
- * @returns {Promise<APIResponse>}
+ * @returns {Promise<ApiResponse>}
  */
-async function getQuote(filters: QuoteFilters): Promise<APIResponse<IQuote>> {
+async function getQuote(filters: QuoteFilters): Promise<ApiResponse<IQuote>> {
   let { code, date, start, end, limit, sort, skip, fields } = filters;
 
   logger.info(`Retriving stocks for ${code}`);

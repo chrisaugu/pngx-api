@@ -1,5 +1,5 @@
-import { IQuote } from "@/types/nuku";
-import { Quote } from "../models";
+import { IQuote } from "../types/nuku.js";
+import { Quote } from "../models/index.js";
 
 class QuoteService {
   private quote;

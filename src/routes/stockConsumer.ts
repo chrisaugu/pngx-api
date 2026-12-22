@@ -1,9 +1,9 @@
-import { SYMBOLS, TOPICS, CHANNELS } from "../constants";
-import { createRedisIoClient } from "../libs/redis";
+import { SYMBOLS, TOPICS, CHANNELS } from "../constants.js";
+import { createRedisIoClient } from "../libs/redis.js";
 
 const subscriber = createRedisIoClient();
 
-subscriber.on("error", async (err) => {
+subscriber.on("error", async (err: Error) => {
   console.error("Redis error:", err);
   await subscriber.quit();
   process.exit();

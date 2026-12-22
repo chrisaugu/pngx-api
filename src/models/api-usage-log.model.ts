@@ -1,5 +1,5 @@
 import mongoose, { HydratedDocument } from "mongoose";
-import { IAPIUsage } from "../types/nuku";
+import { IAPIUsage } from "../types/nuku.js";
 
 const ApiUsageSchema = new mongoose.Schema<IAPIUsage>(
   {

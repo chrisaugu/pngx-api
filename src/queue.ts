@@ -1,5 +1,5 @@
 import { Queue, Worker } from "bullmq";
-import { createRedisIoClient } from "./libs/redis";
+import { createRedisIoClient } from "./libs/redis.js";
 
 const connection = createRedisIoClient({
   maxRetriesPerRequest: null,

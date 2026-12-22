@@ -1,4 +1,4 @@
-import { INews, INewsSource } from "@/types/nuku";
+import { INews, INewsSource } from "../types/nuku.js";
 import mongoose, { HydratedDocument } from "mongoose";
 const { Schema } = mongoose;
 

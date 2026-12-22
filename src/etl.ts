@@ -2,15 +2,15 @@ import { EventEmitter } from "node:events";
 import { format } from "date-fns/format";
 import cron from "node-cron";
 import _ from "lodash";
-import { initDatabase } from "./database";
-import { Stock, Ticker } from "./models";
+import { initDatabase } from "./database.js";
+import { Stock, Ticker } from "./models/index.js";
 import {
   get_quotes_from_pngx,
   get_quotes_from_internet_archive,
-} from "./tasks";
-import { normalize_data } from "./utils";
-import { SYMBOLS, ALL_COMPANIES } from "./constants";
-import { IQuote } from "./types/nuku";
+} from "./tasks.js";
+import { normalize_data } from "./utils/index.js";
+import { SYMBOLS, ALL_COMPANIES } from "./constants.js";
+import { IQuote } from "./types/nuku.js";
 
 /**
  * TODO: change the way this etl works
@@ -138,7 +138,10 @@ export function run(dbData: IQuote[] = [], source: IQuote[] = []) {
       // Compare all properties to check if it's an exact duplicate
       const isExactDuplicate = Object.keys(sourceItem).every(
         (prop) =>
-          JSON.stringify(sourceItem[prop]) === JSON.stringify(dbItem[prop]),
+          JSON.stringify(
+            (sourceItem as unknown as Record<string, unknown>)[prop],
+          ) ===
+          JSON.stringify((dbItem as unknown as Record<string, unknown>)[prop]),
       );
 
       if (isExactDuplicate) {

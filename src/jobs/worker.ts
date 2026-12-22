@@ -1,10 +1,13 @@
 import mongoose from "mongoose";
 import celery from "celery-node";
 import _ from "lodash";
-import * as tasks from "../tasks";
-import { initDatabase } from "../database";
-import Env from "../config/env";
-import { SYMBOLS } from "../constants";
+import * as tasks from "../tasks.js";
+import { initDatabase } from "../database.js";
+import Env from "../config/env.js";
+import { SYMBOLS } from "../constants.js";
+import { fetchDataFromDB, fetchDataFromPNGX, run } from "../etl.js";
+import { Worker as ThreadWorker } from "node:worker_threads";
+import { THREAD_COUNT } from "../constants.js";
 
 const worker = celery.createWorker(Env.redis.broker, Env.redis.backend);
 
@@ -50,7 +53,7 @@ worker.start();
 
 function createWorker() {
   return new Promise(function (resolve, reject) {
-    const worker = new Worker("./thread_workers.js", {
+    const worker = new ThreadWorker("./thread_workers.js", {
       workerData: { thread_count: THREAD_COUNT },
     });
     worker.on("message", (data) => {

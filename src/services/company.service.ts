@@ -1,5 +1,5 @@
-import { ICompany } from "@/types/nuku";
-import { Company } from "../models";
+import { ICompany } from "../types/nuku.js";
+import { Company } from "../models/index.js";
 
 class CompanyService {
   private company;

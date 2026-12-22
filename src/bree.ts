@@ -1,9 +1,9 @@
 import Bree from "bree";
 import Cabin from "cabin";
-import Graceful from "@ladjs/graceful";
+import GracefulModule from "@ladjs/graceful";
 import { Signale } from "signale";
-import { winstonLogger as logger } from "./libs/logger";
-import { QUOTE_FETCH_WORKER_SCHEDULE_TIME } from "./constants";
+import { winstonLogger as logger } from "./libs/logger.js";
+import { QUOTE_FETCH_WORKER_SCHEDULE_TIME } from "./constants.js";
 
 // initialize cabin
 const cabin = new Cabin({
@@ -60,6 +60,7 @@ const bree = new Bree({
 });
 
 // handle graceful reloads, pm2 support, and events like SIGHUP, SIGINT, etc.
+const Graceful = (GracefulModule as any).default ?? GracefulModule;
 const graceful = new Graceful({ brees: [bree] });
 graceful.listen();
 

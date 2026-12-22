@@ -6,10 +6,10 @@ import crypto from "crypto";
 import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@as-integrations/express5";
 import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";
-import resolvers from "./graphql/resolvers";
-import typeDefs from "./graphql/typeDefs";
-import ServerApp from "./Application";
-import Env from "./config/env";
+import resolvers from "./graphql/resolvers.js";
+import typeDefs from "./graphql/typeDefs.js";
+import ServerApp from "./Application.js";
+import Env from "./config/env.js";
 
 /**
  *

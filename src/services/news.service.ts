@@ -1,7 +1,9 @@
 import { Worker } from "node:worker_threads";
-import { NewsSource } from "../models/index";
+import { NewsSource } from "../models/index.js";
 import path from "node:path";
 import { Request, Response } from "express";
+import { isMainThread } from "node:worker_threads";
+import { winstonLogger as logger } from "../libs/logger.js";
 
 const childNewsWorkerPath = path.resolve(
   process.cwd(),

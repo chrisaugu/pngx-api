@@ -1,4 +1,4 @@
-import Indices from "./models/indices.model";
+import Indices from "./models/indices.model.js";
 
 const domesticSymbols = [
   "BSP",

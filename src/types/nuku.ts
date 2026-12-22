@@ -36,12 +36,12 @@ export interface QueryQuotesResponse {
 export interface QueryIndicesResponse {
   success: boolean;
   errors: ErrorInfo | null;
-  data: Array<IIndex> | null;
+  data: any;
 }
 export interface QueryCompaniesResponse {
   success: boolean;
   errors: ErrorInfo | null;
-  data: Array<ICompany> | null;
+  data: any;
 }
 
 export interface QuoteFilters {
@@ -59,10 +59,18 @@ export interface NewsFilters {
   text?: string;
 }
 
-export type APIResponse<T> = {
+export type ApiResponse<T> = {
   status?: number;
   message?: string;
   data?: T;
+  date?: string;
+  last_updated?: string;
+  count?: number;
+  symbol?: string;
+  total_count?: number;
+};
+export type HistoricalQuote = ApiResponse<any> & {
+  historical: IQuote[];
 };
 
 export interface IAPIUsage {
@@ -198,4 +206,14 @@ export interface INews {
   link: string;
   summary: string;
   published: Date;
+}
+
+export interface MarketStatus {
+  marketStatus: "open" | "closed";
+  session: "pre-market" | "post-market";
+  exchange: string;
+  t: string | number | Date;
+  timezone: string | number | Date;
+  holiday: string;
+  source: string;
 }

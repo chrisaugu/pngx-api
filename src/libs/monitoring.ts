@@ -1,4 +1,5 @@
 import client from "prom-client";
+import type { Request, Response, NextFunction } from "express";
 
 export * as client from "prom-client";
 
@@ -8,7 +9,11 @@ const httpRequestDuration = new client.Histogram({
   labelNames: ["method", "route"],
 });
 
-export const startMonitoring = (req, res, next) => {
+export const startMonitoring = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   const end = httpRequestDuration.startTimer();
   res.on("finish", () => end({ method: req.method, route: req.path }));
   next();

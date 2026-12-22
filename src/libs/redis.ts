@@ -1,7 +1,7 @@
-import RedisIO from "ioredis";
+import { Redis as RedisIO } from "ioredis";
 import { createClient } from "redis";
-import { winstonLogger } from "./logger";
-import { redisConfig } from "../config/redis";
+import { winstonLogger } from "./logger.js";
+import { redisConfig } from "../config/redis.js";
 import { RedisOptions } from "bullmq";
 
 let redisClient: ReturnType<typeof createClient> | null = null;
@@ -100,7 +100,7 @@ export const createRedisIoClient = (opts?: RedisOptions) => {
     //   }
     // });
 
-    ioRedisClient.on("error", async (err) => {
+    ioRedisClient.on("error", async (err: Error) => {
       logger.error("RedisIo error:", err);
       await ioRedisClient?.quit();
       process.exit();

@@ -1,6 +1,6 @@
 import fs from "fs/promises";
-import { capitalize } from "lodash";
-import mongoose from "mongoose";
+import lodash from "lodash";
+import mongoose, { Schema, SchemaType } from "mongoose";
 
 const typeMap = {
   String: "String",
@@ -11,19 +11,20 @@ const typeMap = {
   Mixed: "JSON",
   Array: "[String]",
 };
+const { capitalize } = lodash;
 
-function mongooseTypeToGraphQL(schemaType) {
+function mongooseTypeToGraphQL(schemaType: SchemaType): string {
   const instance = schemaType.instance;
   if (instance === "Array") {
-    const caster = schemaType.embeddedSchemaType;
+    const caster = schemaType.getEmbeddedSchemaType?.();
     if (!caster) return "[String]";
-    const inner = typeMap[caster.instance] || "String";
+    const inner = typeMap[caster.instance as keyof typeof typeMap] || "String";
     return `[${inner}]`;
   }
-  return typeMap[instance] || "String";
+  return typeMap[instance as keyof typeof typeMap] || "String";
 }
 
-function generateCRUD(typeName) {
+function generateCRUD(typeName: string): string {
   const lower = typeName.charAt(0).toLowerCase() + typeName.slice(1);
   return `
 type Query {
@@ -44,10 +45,10 @@ type Mutation {
  * @param {*} schema
  * @returns
  */
-function generateTypeFromSchema(typeName, schema) {
+function generateTypeFromSchema(typeName: string, schema: Schema): string {
   const fields = ["  id: ID!"];
 
-  schema.eachPath((pathName, schemaType) => {
+  schema.eachPath((pathName: string, schemaType: SchemaType) => {
     if (pathName === "_id" || pathName === "__v") return;
 
     const graphqlType = mongooseTypeToGraphQL(schemaType);

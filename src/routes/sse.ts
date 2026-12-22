@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
 import { Request, Response, Router, json } from "express";
 import jwt from "jsonwebtoken";
-const logger = require("../libs/logger").winstonLogger;
-import { SYMBOLS } from "../constants";
-import { createRedisIoClient } from "../libs/redis";
+import { winstonLogger as logger } from "../libs/logger.js";
+import { SYMBOLS } from "../constants.js";
+import { createRedisIoClient } from "../libs/redis.js";
 
 const router = Router();
 const redis = createRedisIoClient(); // for publishing

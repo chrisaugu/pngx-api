@@ -1,9 +1,12 @@
 import express, { Request, Response } from "express";
 const router = express.Router();
-import { BASE_URL } from "../constants";
-import { versionMiddleware } from "../middlewares";
-import { winstonLogger as logger } from "../libs/logger";
-import { createRedisIoClient } from "../libs/redis";
+import { BASE_URL } from "../constants.js";
+import { versionMiddleware } from "../middlewares.js";
+import { winstonLogger as logger } from "../libs/logger.js";
+import { createRedisIoClient } from "../libs/redis.js";
+import v1Router from "./api/v1.js";
+import v2Router from "./api/v2.js";
+import webhookRouter from "./webhook.js";
 
 const base_url = new URL(BASE_URL);
 
@@ -61,22 +64,22 @@ router.get("/health", versionMiddleware("3.0.0"), async (_req, res, _next) => {
   }
 });
 
-exports.V3 = async function (req: Request, res: Response) {
+export async function V3(req: Request, res: Response) {
   res
     .status(410)
     .send({ error: "Adding books is no longer active since version 2.7.0." });
-};
+}
 
 /**
  * /api/v1
  * @deprecated Please use v2 as this version is deprecated and will be removed in the future
  */
-router.use("/v1", require("./v1"));
+router.use("/v1", v1Router);
 
 /**
  * /api/v2
  */
-router.use("/v2", [require("./v2"), require("./webhooks")]);
+router.use("/v2", v2Router, webhookRouter);
 
 router.all("/*splat", (req, res) => {
   logger.error("Unknown request URL", {

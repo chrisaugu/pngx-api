@@ -15,15 +15,25 @@ import {
   PNGX_URL,
   BASE_URL,
   LOCAL_TIMEZONE,
-} from "../constants";
-import { Stock, Company, Ticker, Indices, NewsSource } from "../models/index";
-const logger = require("../libs/logger").winstonLogger;
-const redis = require("../libs/redis").createRedisIoClient;
-import holidays from "../data/trade_holidays.json";
+} from "../constants.js";
+import {
+  Stock,
+  Company,
+  Ticker,
+  Indices,
+  NewsSource,
+} from "../models/index.js";
+import { winstonLogger as logger } from "../libs/logger.js";
+import { createRedisIoClient as redis } from "../libs/redis.js";
+import holidays from "../data/trade_holidays.json" with { type: "json" };
 import { isSameDay } from "date-fns/isSameDay";
-import { ICompany } from "../types/nuku";
+import { ICompany } from "../types/nuku.js";
 
 const router = express.Router();
+const childNewsWorkerPath = path.resolve(
+  process.cwd(),
+  "./jobs/news_aggregator.js",
+);
 
 /**
  * GET /api/v2/companies
@@ -93,7 +103,7 @@ async function getCompanyByCode(req: Request, res: Response) {
   try {
     logger.info("Retrived company details");
     const company = await Company.findByCode(
-      code,
+      typeof code === "string" ? code : code[0],
       function (err: any, company: ICompany) {
         if (err) {
           logger.error("Error retrieving stocks", {
@@ -472,7 +482,7 @@ async function getStock(req: Request, res: Response) {
         logger.info(`${code} stocks `, result);
         res.json({
           status: 200,
-          last_updated: result.date,
+          last_updated: result[0]?.date,
           data: result,
         });
       } else {
@@ -493,8 +503,8 @@ async function getStock(req: Request, res: Response) {
  * Get quote for a particular stock given date
  */
 function getStockByDate(req: Request, res: Response) {
-  const code = req.params.code;
-  const date = req.params.date;
+  const code = String(req.params.code ?? "");
+  const date = String(req.params.date ?? "");
 
   if (!code || !date) {
     return res.json({
@@ -531,7 +541,7 @@ function getStockByDate(req: Request, res: Response) {
         logger.info(`${code} stocks `, result);
         res.json({
           status: 200,
-          last_updated: result.date,
+          last_updated: result[0]?.date,
           data: result,
         });
       } else {
@@ -556,7 +566,7 @@ async function getStockOHLCV(req: Request, res: Response) {
 
   Stock.find({ code: code }).then((stocks) => {
     const history = stocks
-      .sort((a, b) => new Date(b.date) - new Date(a.date))
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
       .map((stock) => ({
         date: stock.date,
         open: stock.open,
@@ -1031,7 +1041,7 @@ function getIndices(req: Request, res: Response) {
  *
  */
 async function getIndexBySymbol(req: Request, res: Response) {
-  const code = req.params["code"];
+  const code = String(req.params["code"] ?? "");
 
   if (!code) {
     logger.error("Index code not provided");

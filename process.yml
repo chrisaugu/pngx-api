@@ -1,8 +1,15 @@
 apps:
   - name: "api-server"
-    script: server.js
+    script: "./build/server.js"
     instances: 1
-    exec_mode: cluster
+    # exec_mode: cluster
+    exec_mode: fork
+    max_memory_restart: "250M"
+    max_restarts: 10
+    min_uptime: "10s"
+    restart_delay: 3000
+    kill_timeout: 5000
+    node_args: "--max-old-space-size=200"
     env:
       NODE_ENV: "development"
 
@@ -26,17 +33,17 @@ apps:
   #   instances: 1
   #   autorestart: true
 
-  - name: "stockConsumer"
-    script: "./stockConsumer.js"
-    instances: 1
-    autorestart: true
+  # - name: "stockConsumer"
+  #   script: "./stockConsumer.js"
+  #   instances: 1
+  #   autorestart: true
 
-  - name: "mockStockApi"
-    script: "./mockStockApi.js"
-    instances: 1
-    autorestart: true
+  # - name: "mockStockApi"
+  #   script: "./mockStockApi.js"
+  #   instances: 1
+  #   autorestart: true
 
-  - name: "stock_publisher"
-    script: "./jobs/stock_publisher.js"
-    instances: 1
-    autorestart: true
+  # - name: "stock_publisher"
+  #   script: "./jobs/stock_publisher.js"
+  #   instances: 1
+  #   autorestart: true

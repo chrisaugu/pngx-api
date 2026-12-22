@@ -1,24 +1,22 @@
 {
   "compilerOptions": {
     "target": "es2022",
-    "module": "es2022",
-    "rootDir": "./",
+    "module": "nodenext",
+    "rootDir": "./src",
     "outDir": "./build",
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
-    "noEmit": true,
+    "noEmit": false,
     "esModuleInterop": true,
-    "moduleResolution": "bundler",
+    "moduleResolution": "nodenext",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "strictNullChecks": false,
     "paths": {
       "@/*": ["./src/*"]
-    },
-    "types": [],
-    "typeRoots": ["./node_modules/@types", "./src/types"]
+    }
   },
-  "include": ["src/**/*", "src/types/**/*"],
-  "exclude": ["node_modules"]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "build"]
 }

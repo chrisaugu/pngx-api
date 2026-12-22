@@ -1,5 +1,5 @@
 import mongoose, { HydratedDocument, Model, Schema } from "mongoose";
-import { IIndex } from "@/types/nuku";
+import { IIndex } from "../types/nuku.js";
 
 interface IIndexMethods {
   getRecentPerformance(days?: number): IIndex["history"];
@@ -338,7 +338,6 @@ IndexSchema.pre("save", function (next) {
       );
     }
   }
-  next();
 });
 
 export type IndexDocument = HydratedDocument<IIndex>;

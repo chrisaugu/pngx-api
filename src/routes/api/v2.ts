@@ -13,7 +13,7 @@ import {
   PNGX_URL,
   BASE_URL,
   LOCAL_TIMEZONE,
-} from "../../constants";
+} from "../../constants.js";
 import {
   Stock,
   Company,
@@ -21,27 +21,33 @@ import {
   Indices,
   Quote,
   NewsSource,
-} from "../../models";
+} from "../../models/index.js";
 import { Worker, isMainThread } from "node:worker_threads";
 import path from "path";
 import axios from "axios";
-const logger = require("../libs/logger").winstonLogger;
-const redis = require("../libs/redis").createRedisIoClient;
-import { cache, cacheMiddleware } from "../../middlewares";
-import { FRAMES, getRange, calculateStartDate } from "../../utils/dateRanges";
-// const { iexApiToken, iexSandboxToken } = require("../../config/keys");
+import { winstonLogger as logger } from "../../libs/logger.js";
+import { createRedisIoClient as redis } from "../../libs/redis.js";
+import { cache, cacheMiddleware } from "../../middlewares.js";
+import {
+  FRAMES,
+  getRange,
+  calculateStartDate,
+} from "../../utils/dateRanges.js";
+// const { iexApiToken, iexSandboxToken } = require("../../config/keys.js");
 const iexApiToken = "",
   iexSandboxToken = "";
 
-import holidays from "../../data/trade_holidays.json";
+import holidays from "../../data/trade_holidays.json" with { type: "json" };
 import { isSameDay } from "date-fns/isSameDay";
-import { isDate } from "lodash";
+import lodash from "lodash";
 
 const childNewsWorkerPath = path.resolve(
   process.cwd(),
   "./jobs/news_aggregator.js",
 );
 const base_url = new URL(BASE_URL);
+const { isDate } = lodash;
+const redisClient = redis();
 
 /**
  * @swagger
@@ -81,7 +87,7 @@ router.get("/health", async (_req, res, _next) => {
   };
 
   try {
-    await redis.ping();
+    await redisClient.ping();
     res.status(200).json({
       ...healthcheck,
       redis: "healthy",
@@ -674,9 +680,9 @@ router.get(
  * Date form
  */
 router.get("/stocks", cache(10), function (req, res) {
-  let date = String(req.query.date);
-  let start = String(req.query.start);
-  let end = String(req.query.end);
+  let date = req.query.date && String(req.query.date);
+  let start = req.query.start && String(req.query.start);
+  let end = req.query.end && String(req.query.end);
   const limit = parseInt(String(req.query.limit)) || SYMBOLS.length; // default limit is 11 - current number of companies listed on PNGX.com.pg
   const sort = parseInt(String(req.query.sort));
   const skip = parseInt(String(req.query.skip)); // skip number of days behind: 3: go 3 days behind
@@ -691,7 +697,7 @@ router.get("/stocks", cache(10), function (req, res) {
     date: new Date().toDateString(),
   };
 
-  if (date) {
+  if (date != null && date != undefined) {
     if (Number.isInteger(Number(date))) {
       date = String(date);
     }
@@ -702,7 +708,8 @@ router.get("/stocks", cache(10), function (req, res) {
   }
 
   // TODO: Fix date range
-  if (start) {
+  if (start != null && start != undefined) {
+    console.log(start);
     if (Number.isInteger(Number(start))) {
       start = String(start);
     }
@@ -713,7 +720,7 @@ router.get("/stocks", cache(10), function (req, res) {
     query.where({ date: { $gte: $start } });
   }
 
-  if (end) {
+  if (end != null && end != undefined) {
     if (Number.isInteger(Number(end))) {
       end = String(end);
     }

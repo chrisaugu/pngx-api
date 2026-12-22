@@ -45,7 +45,7 @@ const queue = require(queueFile);
 (async () => {
   // send emails
   await Promise.all(
-    queue.map(async (result) => {
+    queue.map(async (result: any) => {
       // if we've already cancelled this job then return early
       if (isCancelled) return;
 
@@ -68,7 +68,7 @@ const queue = require(queueFile);
         // flush the queue of this message
         try {
           const currentQueue = require(queueFile);
-          const index = currentQueue.findIndex((r) => r.id === result.id);
+          const index = currentQueue.findIndex((r: any) => r.id === result.id);
           if (index === -1) return;
           delete currentQueue[index];
           await promises.writeFile(

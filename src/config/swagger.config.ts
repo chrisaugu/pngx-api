@@ -771,8 +771,8 @@ const options = {
           total_count: {
             type: "integer",
           },
-          historical: [],
-          data: [],
+          historical: [] as unknown[],
+          data: [] as unknown[],
           message: {
             type: "string",
           },

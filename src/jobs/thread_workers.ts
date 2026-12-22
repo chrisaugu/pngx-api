@@ -4,8 +4,8 @@ import {
   workerData,
   parentPort,
 } from "node:worker_threads";
-import { stock_fetcher, data_fetcher } from "../tasks";
-import { initDatabase } from "../database";
+import { stock_fetcher, data_fetcher } from "../tasks.js";
+import { initDatabase } from "../database.js";
 
 // Creating an instance for MongoDB
 initDatabase()

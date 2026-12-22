@@ -8,16 +8,16 @@ import {
   getNews,
   getCompanies,
   getCompanyByCode,
-} from "@/services/index";
-import { winstonLogger as logger } from "@/libs/logger";
+} from "../services/index.js";
+import { winstonLogger as logger } from "../libs/logger.js";
 import {
   QueryQuotesResponse,
   QueryQuoteResponse,
   QueryIndicesResponse,
   QueryStockRequest,
   QueryCompaniesResponse,
-} from "@/types/nuku";
-import { CompanyService } from "@/services/company.service";
+} from "../types/nuku.js";
+import { CompanyService } from "../services/company.service.js";
 // const companyService = new CompanyService();
 
 /**

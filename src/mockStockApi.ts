@@ -1,7 +1,7 @@
-import { initDatabase } from "./database";
-import { Stock, Ticker } from "./models/index";
-import { SYMBOLS } from "./constants";
-import { ICandle } from "./types/nuku";
+import { initDatabase } from "./database.js";
+import { Stock, Ticker } from "./models/index.js";
+import { SYMBOLS } from "./constants.js";
+import { ICandle } from "./types/nuku.js";
 
 initDatabase()
   .on("connected", function () {
@@ -181,8 +181,40 @@ function generateData(
 }
 const data = generateData(2500, 20, 1000);
 
+class Range implements Iterable<number> {
+  constructor(
+    private start: number,
+    private end: number,
+  ) {}
+
+  *[Symbol.iterator](): Iterator<number> {
+    for (let i = this.start; i <= this.end; i++) {
+      yield i;
+    }
+  }
+}
+
+// for (const n of new Range(1, 3)) {
+//   console.log(n); // 1, 2, 3
+// }
+
+function createNumberIterator(items: number[]): Iterator<number> {
+  let index = 0;
+  return {
+    next(): IteratorResult<number> {
+      if (index < items.length) {
+        return { value: items[index++], done: false };
+      }
+      return { value: undefined, done: true };
+    },
+  };
+}
+createNumberIterator([1, 2, 3, 4, 5, 6]);
+
 // simulate real-time data
-function* getNextRealtimeUpdate(realtimeData: any[]) {
+function* getNextRealtimeUpdate(
+  realtimeData: any[],
+): Generator<number, string, unknown> {
   for (const dataPoint of realtimeData) {
     yield dataPoint;
   }

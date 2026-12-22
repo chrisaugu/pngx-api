@@ -1,10 +1,10 @@
-import { getStockData, getQuotes, getTickers } from "../mockStockApi";
-import { createRedisIoClient } from "../libs/redis";
+import { getStockData, getQuotes, getTickers } from "../mockStockApi.js";
+import { createRedisIoClient } from "../libs/redis.js";
 
 const publisher = createRedisIoClient();
 const TIMEOUT = 2000;
 
-publisher.on("error", async (err) => {
+publisher.on("error", async (err: Error) => {
   console.error("Redis error:", err);
   await publisher.quit();
   process.exit();

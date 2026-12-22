@@ -3,8 +3,8 @@ import superagent from "superagent";
 import _ from "lodash";
 import needle from "needle";
 import Papa from "papaparse";
-import { winstonLogger as logger } from "./libs/logger";
-import { parse_csv_to_json, normalize_data } from "./utils";
+import { winstonLogger as logger } from "./libs/logger.js";
+import { parse_csv_to_json, normalize_data } from "./utils/index.js";
 import {
   SYMBOLS,
   OLD_SYMBOLS,
@@ -14,8 +14,8 @@ import {
   LOCAL_TIMEZONE,
   LOCAL_TIMEZONE_FORMAT,
   PNGX_DATA_INTERNET_ARCHIVE_URL,
-} from "./constants";
-import { Stock } from "./models";
+} from "./constants.js";
+import { Stock } from "./models/index.js";
 
 export function fetch_data_from_pngx(url: string) {
   return "fetching data from: " + url;

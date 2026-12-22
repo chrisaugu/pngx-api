@@ -1,4 +1,4 @@
-import { IWebhook } from "@/types/nuku";
+import { IWebhook } from "../types/nuku.js";
 import mongoose, { HydratedDocument, InferSchemaType } from "mongoose";
 
 const WebhookSchema = new mongoose.Schema<IWebhook>(

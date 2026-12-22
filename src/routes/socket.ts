@@ -4,7 +4,7 @@ import http from "http";
 import https from "https";
 import sqlite3 from "sqlite3";
 import { open } from "sqlite";
-import { getRedisClient } from "../libs/redis";
+import { getRedisClient } from "../libs/redis.js";
 import WebSocket from "ws";
 
 // const db = await open({

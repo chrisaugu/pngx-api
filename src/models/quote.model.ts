@@ -1,5 +1,5 @@
 import mongoose, { HydratedDocument, Model } from "mongoose";
-import { IQuote } from "../types/nuku";
+import { IQuote } from "../types/nuku.js";
 
 export interface IQuoteMethods {
   findSimilarTypes(cb?: (value: any[]) => Promise<void>): Promise<any>;

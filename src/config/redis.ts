@@ -1,4 +1,4 @@
-import Env from "./env";
+import Env from "./env.js";
 
 const redisConfig = {
   username: Env.redis.user || "redis",

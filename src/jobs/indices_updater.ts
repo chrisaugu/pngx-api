@@ -47,6 +47,6 @@ const up = {
   currency: "PGK",
   isActive: true,
   lastUpdated: "2025-07-14T12:51:09.773Z",
-  history: [],
-  percentChange: null,
+  history: [] as any[],
+  percentChange: null as number | null,
 };

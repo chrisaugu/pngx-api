@@ -7,23 +7,21 @@ import ora from "ora";
 import os from "os";
 import path from "path";
 import cluster from "cluster";
-import app from "./app";
-import Env from "./config/env";
-import ip from "ip";
-import { winstonLogger as logger } from "./libs/logger";
-import { createRedisIoClient as redis } from "./libs/redis";
+import app from "./app.js";
+import Env from "./config/env.js";
+import { winstonLogger as logger } from "./libs/logger.js";
+import { createRedisIoClient as redis } from "./libs/redis.js";
 import debug from "debug";
-import { createGraphQLServer } from "./graphql-server";
-import { createMCPServer } from "./mcp-server";
+import { createGraphQLServer } from "./graphql-server.js";
+import { createMCPServer } from "./mcp-server.js";
 import { Http2Server } from "http2";
 
 debug("NUKU-API");
 
-const spinner = ora("Connecting to the database...").start();
-// const websocket = require("./routes/ws");
-// const socket = require("./routes/socket");
+// const spinner = ora("Connecting to the database...").start();
+// const websocket = require("./routes/ws.js");
+// const socket = require("./routes/socket.js");
 
-logger.debug("Starting NUKU API server...");
 // if (Env.NODE_ENV === "dev") {
 //   server = http.createServer(app);
 // } else {
@@ -48,12 +46,12 @@ class Server {
   /**
    *
    */
-  private hostname;
+  private hostname: string;
 
   /**
    *
    */
-  private port;
+  private port: number;
 
   private app: Express.Application;
   private apps: Map<string, Express.Application>;
@@ -104,42 +102,17 @@ class Server {
   }
 
   onListen = () => {
-    const details = ip.address();
-    let localAddress = null;
-    let networkAddress = null;
-
-    const getNetworkAddress = () => {
-      const interfaces = os.networkInterfaces();
-      const addresses = [];
-      for (const [name, addrs] of Object.entries(interfaces)) {
-        // for (const internetInterface of interfaces[name]) {
-        //   const { address, family, internal } = internetInterface;
-        //   if (family === "IPv4" && !internal) {
-        //     return address;
-        //   }
-        // }
-        for (const addr of addrs) {
-          const { address, family, internal } = addr;
-          if (addr.family === "IPv4" && !internal) {
-            addresses.push({
-              name,
-              address: addr.address,
-              internal: addr.internal,
-              interface: name,
-              ip: addr.address,
-              netmask: addr.netmask,
-              cidr: addr.cidr,
-              mac: addr.mac,
-            });
-          }
-        }
-      }
-      return addresses;
+    const address = this.server.address() as unknown as {
+      port: string;
+      address: string;
     };
-
-    if (typeof details === "string") {
-      localAddress = details;
-    }
+    const listeningPort =
+      typeof address === "object" && address ? address.port : this.port;
+    const listeningAddress =
+      typeof address === "object" && address ? address.address : this.hostname;
+    const localAddress = `${listeningAddress}:${listeningPort}`;
+    const localHttpAddress = `http://${localAddress}`;
+    const localWsAddress = `ws://${localAddress}`;
     // else if (typeof details === "object" && details.port) {
     //   const address = details.address === "::" ? "localhost" : details.address;
     //   const ip = getNetworkAddress();
@@ -150,31 +123,25 @@ class Server {
 
     let log = "\n--------------------------------------------------\n";
 
-    if (localAddress) {
-      log += `Server running on port ${localAddress}\n`;
+    if (localHttpAddress) {
+      log += `Server running on port ${localHttpAddress}\n`;
     }
-    if (networkAddress) {
-      log += `Server running on port ${networkAddress}`;
-    }
-
     log += "\n--------------------------------------------------\n";
 
     // console.debug(log);
 
-    // console.debug(boxen(`Server running on ${localAddress}`));
-    logger.debug(`Server running at ${localAddress}`);
-    logger.debug(`REST API v1 ready at http://localhost:${this.port}/api/v1`);
-    logger.debug(`REST API v2 ready at http://localhost:${this.port}/api/v2`);
-    logger.debug(`API docs ready at http://localhost:${this.port}/api/docs`);
+    // console.debug(boxen(`Server running on ${localHttpAddress}`));
+    logger.debug(`Server listening at ${localHttpAddress}`);
+    logger.debug(`REST API v1 ready at ${localHttpAddress}/api/v1`);
+    logger.debug(`REST API v2 ready at ${localHttpAddress}/api/v2`);
+    logger.debug(`API docs ready at ${localHttpAddress}/api/docs`);
+    logger.debug(`GraphQL endpoint ready at ${localHttpAddress}/graphql`);
     logger.debug(
-      `GraphQL endpoint ready at http://localhost:${this.port}/graphql`,
+      `Server-Sent Events (SSE) endpoint ready at ${localHttpAddress}/events`,
     );
-    logger.debug(
-      `Server-Sent Events (SSE) endpoint ready at http://localhost:${this.port}/events`,
-    );
-    logger.debug(`WebSocket server ready at ws://localhost:${this.port}/ws`);
-    logger.debug(`Webhook ready at http://localhost:${this.port}/webhook`);
-    logger.debug(`MCP Server ready at http://localhost:${this.port}/mcp`);
+    logger.debug(`WebSocket server ready at ${localWsAddress}/ws`);
+    logger.debug(`Webhook ready at ${localHttpAddress}/webhook`);
+    logger.debug(`MCP Server ready at ${localHttpAddress}/mcp`);
   };
 
   onError = (error: any) => {
@@ -332,5 +299,5 @@ createMCPServer(app).catch((error) => {
 
 server.start();
 // Worker processes share the server
-// require('./server');
+// require('./server.js');
 // }

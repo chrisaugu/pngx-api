@@ -4,12 +4,12 @@
  */
 import { Request, Response, Router } from "express";
 import axios from "axios";
-import { verifySignature, generateSignature } from "../utils";
-import { Webhook } from "../models";
-import Env from "../config/env";
-import { winstonLogger as logger } from "../libs/logger";
-import { QuoteDocument } from "../models/quote.model";
-import { WebhookDocument } from "../models/webhook.model";
+import { verifySignature, generateSignature } from "../utils/index.js";
+import { Webhook } from "../models/index.js";
+import Env from "../config/env.js";
+import { winstonLogger as logger } from "../libs/logger.js";
+import { QuoteDocument } from "../models/quote.model.js";
+import { WebhookDocument } from "../models/webhook.model.js";
 
 const router = Router();
 

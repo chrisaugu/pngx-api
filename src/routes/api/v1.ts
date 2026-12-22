@@ -1,6 +1,6 @@
 import express, { NextFunction, Request, Response } from "express";
-import { SYMBOLS } from "../../constants";
-import { Stock } from "../../models/index";
+import { SYMBOLS } from "../../constants.js";
+import { Stock } from "../../models/index.js";
 
 const router = express.Router();
 

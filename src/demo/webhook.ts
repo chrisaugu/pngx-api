@@ -167,9 +167,9 @@ router.post('/webhook', verifyWebhookMiddleware(WEBHOOK_TOKEN, SECRET, MAX_TIME_
   res.status(200).send('Webhook received successfully');
 });
 
-router.get('/webhooks_form', (req, res) => {
-  res.sendFile(path.join(import.meta.dirname, './webhook.html'));
-});
+// router.get('/webhooks_form', (req, res) => {
+//   res.sendFile(path.join(import.meta.dirname, './webhook.html'));
+// });
 
 
 router.get('/webhooks_logs', async (req, res) => {
@@ -601,11 +601,11 @@ async function processQueue() {
     const job = queue.shift();
 
     try {
-      const webhooks = await Webhook.find({ events: job.event });
+      const webhooks = await Webhook.find({ events: job });
 
       // Send webhooks in parallel with Promise.allSettled
       const results = await Promise.allSettled(
-        // webhooks.map(webhook => sendWebhook(webhook, job))
+        webhooks.map(webhook => sendWebhook(webhook, job))
       );
 
       // Log failures for retry

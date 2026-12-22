@@ -14,12 +14,10 @@ import responseTime from "response-time";
 // const ora = require('ora');
 // const spinner = ora('Connecting to the database...').start();
 import helmet from "helmet";
-import { specs, swaggerUi } from "./config/swagger.config";
-import { winstonLogger as logger, pinoLogger } from "./libs/logger";
-import { startMonitoring, client } from "./libs/monitoring";
-require("./constants");
-require("./models/index");
-import { initDatabase } from "./database";
+import { specs, swaggerUi } from "./config/swagger.config.js";
+import { winstonLogger as logger, pinoLogger } from "./libs/logger.js";
+import { startMonitoring, client } from "./libs/monitoring.js";
+import { initDatabase } from "./database.js";
 import {
   allowCrossDomain,
   allowMethodOverride,
@@ -35,8 +33,13 @@ import {
   morganFileMiddlware,
   morganBodyMiddlware,
   apiUsageLogMiddlware,
-} from "./middlewares";
-import { QUOTE_FETCH_WORKER_SCHEDULE_TIME } from "./constants";
+  apiResponse,
+} from "./middlewares.js";
+import { QUOTE_FETCH_WORKER_SCHEDULE_TIME } from "./constants.js";
+import apiRouter from "./routes/index.js";
+import webhookRouter from "./routes/webhook.js";
+import sseRouter from "./routes/sse.js";
+import "./models/index.js";
 
 const app = express();
 
@@ -85,6 +88,7 @@ app.use(allowMethodOverride);
 app.use(error404Handler);
 app.use(errorHandler);
 app.use(errorLogHandler);
+app.use(apiResponse);
 
 // Morgan configuration
 app.use(morganFileMiddlware);
@@ -214,7 +218,7 @@ app.use((req: Request, res: Response, next) => {
 /**
  * /api
  */
-app.use("/api", rateLimitMiddleware, require("./routes/index"));
+app.use("/api", rateLimitMiddleware, apiRouter);
 
 /**
  * /api/docs
@@ -222,8 +226,8 @@ app.use("/api", rateLimitMiddleware, require("./routes/index"));
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(specs));
 
 // Attach Apps
-app.use("/webhook", require("./routes/webhooks"));
-app.use("/events", require("./routes/sse"));
+app.use("/webhook", webhookRouter);
+app.use("/events", sseRouter);
 
 app.get("/ip", (request, response) => response.send(request.ip));
 
@@ -237,7 +241,7 @@ var petActions = {
     res.send(pets);
   },
   show: function (req: Request, res: Response) {
-    var pet = pets.find((p) => p.id == req.params.pet);
+    var pet = pets.find((p) => p.id == Number(req.params.pet));
     if (pet) {
       res.send(pet);
     } else {

@@ -13,25 +13,33 @@ import {
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import axios from "axios";
-import { z } from "zod";
-import { IIndex, IQuote } from "./types/nuku";
+import { string, z } from "zod";
+import {
+  ApiResponse,
+  HistoricalQuote,
+  ICompany,
+  IIndex,
+  INews,
+  IQuote,
+  MarketStatus,
+} from "./types/nuku.js";
 
 const NUKU_API_BASE = "http://localhost:5000/api/v2";
 const USER_AGENT = "nuku-mcp-server/1.0";
 const HTTP_PORT = 3000;
 
 // Status mapping helpers
-const statusConfig = {
+const statusConfig: Record<"open" | "closed", any> = {
   open: { icon: "🟢", label: "OPEN" },
   closed: { icon: "🔴", label: "CLOSED" },
 };
 
-const sessionConfig = {
+const sessionConfig: Record<"pre-market" | "post-market", any> = {
   "pre-market": { label: "Pre-Market", emoji: "🌅" },
   "post-market": { label: "After-Hours", emoji: "🌙" },
 };
 
-async function makeApiRequest(url: string) {
+async function makeApiRequest<T extends unknown>(url: string): Promise<T> {
   const headers = {
     "User-Agent": USER_AGENT,
     Accept: "application/json",
@@ -43,7 +51,8 @@ async function makeApiRequest(url: string) {
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-    return await response.json();
+    const data = await response.json();
+    return data;
   } catch (error) {
     console.error("Error making API request:", error);
     return null;
@@ -617,7 +626,13 @@ async function createMCPServer(app: express.Application) {
       description: "List stock symbols",
     },
     async () => {
-      const data = await makeApiRequest(`${NUKU_API_BASE}/`);
+      const data = await makeApiRequest<
+        ApiResponse<{
+          api: string;
+          timestamp: number;
+          codes: string[];
+        }>
+      >(`${NUKU_API_BASE}/`);
 
       if (!data) {
         return {
@@ -646,7 +661,9 @@ async function createMCPServer(app: express.Application) {
       description: "List stocks quotes of the day",
     },
     async () => {
-      const data = await makeApiRequest(`${NUKU_API_BASE}/stocks`);
+      const data = await makeApiRequest<ApiResponse<IQuote[]>>(
+        `${NUKU_API_BASE}/stocks`,
+      );
 
       if (!data) {
         return {
@@ -678,7 +695,9 @@ async function createMCPServer(app: express.Application) {
       }),
     },
     async ({ code }) => {
-      const data = await makeApiRequest(`${NUKU_API_BASE}/stocks/${code}`);
+      const data = await makeApiRequest<ApiResponse<IQuote[]>>(
+        `${NUKU_API_BASE}/stocks/${code}`,
+      );
 
       if (!data) {
         return {
@@ -731,7 +750,7 @@ async function createMCPServer(app: express.Application) {
       if (end) params.push(`end=${end}`);
       if (params.length) url += `?${params.join("&")}`;
 
-      const data = await makeApiRequest(url);
+      const data = await makeApiRequest<HistoricalQuote>(url);
 
       if (!data) {
         return {
@@ -770,7 +789,9 @@ async function createMCPServer(app: express.Application) {
       description: "List stock market indices",
     },
     async () => {
-      const data = await makeApiRequest(`${NUKU_API_BASE}/indices`);
+      const data = await makeApiRequest<ApiResponse<any>>(
+        `${NUKU_API_BASE}/indices`,
+      );
 
       if (!data) {
         return {
@@ -805,7 +826,9 @@ async function createMCPServer(app: express.Application) {
       }),
     },
     async ({ code }) => {
-      const data = await makeApiRequest(`${NUKU_API_BASE}/indices/${code}`);
+      const data = await makeApiRequest<ApiResponse<any>>(
+        `${NUKU_API_BASE}/indices/${code}`,
+      );
 
       if (!data) {
         return {
@@ -837,7 +860,9 @@ async function createMCPServer(app: express.Application) {
       description: "List companies currently trading on the exchange",
     },
     async () => {
-      const data = await makeApiRequest(`${NUKU_API_BASE}/companies`);
+      const data = await makeApiRequest<ApiResponse<any[]>>(
+        `${NUKU_API_BASE}/companies`,
+      );
 
       if (!data) {
         return {
@@ -847,7 +872,9 @@ async function createMCPServer(app: express.Application) {
         };
       }
 
-      const companyList = data.map((c) => `${c.name} (${c.symbol})`).join("\n");
+      const companyList = data.data
+        .map((c) => `${c.name} (${c.symbol})`)
+        .join("\n");
       return {
         content: [
           {
@@ -868,9 +895,11 @@ async function createMCPServer(app: express.Application) {
       }),
     },
     async ({ code }) => {
-      const data = await makeApiRequest(`${NUKU_API_BASE}/companies/${code}`);
+      const { data } = await makeApiRequest<ApiResponse<ICompany>>(
+        `${NUKU_API_BASE}/companies/${code}`,
+      );
 
-      if (!data || data.length < 0) {
+      if (!data) {
         return {
           content: [
             {
@@ -882,16 +911,16 @@ async function createMCPServer(app: express.Application) {
       }
 
       const info = [
-        `Name: ${data[0].name}`,
-        `Ticker: ${data[0].ticker}`,
-        `Description: ${data[0].description}`,
-        `Industry: ${data[0].industry}`,
-        `Sector: ${data[0].sector}`,
-        `Key People: ${data[0].key_people.join(", ")}`,
-        `Date Listed: ${data[0].date_listed}`,
-        `Established Date: ${data[0].established_date}`,
-        `Outstanding Shares: ${data[0].outstanding_shares}`,
-        `PNGX Profile URL: ${data[0].pngx_profile_url}`,
+        `Name: ${data.name}`,
+        `Ticker: ${data.ticker}`,
+        `Description: ${data.description}`,
+        `Industry: ${data.industry}`,
+        `Sector: ${data.sector}`,
+        `Key People: ${data.key_people.join(", ")}`,
+        `Date Listed: ${data.date_listed}`,
+        `Established Date: ${data.established_date}`,
+        `Outstanding Shares: ${data.outstanding_shares}`,
+        `PNGX Profile URL: ${data.pngx_profile_url}`,
       ].join("\n");
 
       return {
@@ -908,7 +937,9 @@ async function createMCPServer(app: express.Application) {
       description: "Get current market status",
     },
     async () => {
-      const data = await makeApiRequest(`${NUKU_API_BASE}/market/status`);
+      const { data } = await makeApiRequest<ApiResponse<MarketStatus>>(
+        `${NUKU_API_BASE}/market/status`,
+      );
 
       if (!data) {
         return {
@@ -949,7 +980,9 @@ async function createMCPServer(app: express.Application) {
       description: "Get market holidays",
     },
     async () => {
-      const data = await makeApiRequest(`${NUKU_API_BASE}/market/holidays`);
+      const { data } = await makeApiRequest<ApiResponse<any[]>>(
+        `${NUKU_API_BASE}/market/holidays`,
+      );
 
       if (!data) {
         return {
@@ -985,7 +1018,9 @@ async function createMCPServer(app: express.Application) {
       description: "Get latest news articles",
     },
     async () => {
-      const data = await makeApiRequest(`${NUKU_API_BASE}/news`);
+      const { data } = await makeApiRequest<ApiResponse<INews[]>>(
+        `${NUKU_API_BASE}/news`,
+      );
 
       if (!data) {
         return {
@@ -998,10 +1033,10 @@ async function createMCPServer(app: express.Application) {
       const newsInfo = data
         .map((article) =>
           [
-            `Title: ${article.title.rendered}`,
-            `Date: ${article.date}`,
+            `Title: ${article.title}`,
+            `Date: ${article.published}`,
             `Link: ${article.link}`,
-            `Excerpt: ${article.excerpt.rendered.replace(/<[^>]+>/g, "")}`,
+            `Excerpt: ${article.summary.replace(/<[^>]+>/g, "")}`,
           ].join("\n"),
         )
         .join("\n---\n");

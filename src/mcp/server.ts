@@ -283,10 +283,10 @@ interface NukuNewsArticle {
 const mcpServer = new McpServer({
   name: "nuku-mcp-server",
   version: "1.0.0",
-  capabilities: {
-    resources: {},
-    tools: {},
-  },
+  // capabilities: {
+  //   resources: {},
+  //   tools: {},
+  // },
 });
 // mcpcat.track(mcpServer, "proj_33JMedEYBHXWkT5kh4m51L8zg1U", {
 //     identify: async (request, extra) => {
@@ -626,9 +626,8 @@ mcpServer.tool(
     if (end) {
       stocksUrl.concat(`&end=${end}`);
     }
-    const stocksData = await makeApiRequest<NukuHistoricalQuoteResponse>(
-      stocksUrl,
-    );
+    const stocksData =
+      await makeApiRequest<NukuHistoricalQuoteResponse>(stocksUrl);
 
     if (!stocksData) {
       return {

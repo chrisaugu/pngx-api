@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import Env from "./config/env";
+import Env from "./config/env.js";
 
 const dbOptions = {};
 

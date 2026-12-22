@@ -8,7 +8,7 @@ import {
   winstonConfig,
   pinoConfig,
   apiUsageConfig,
-} from "../config/logger.config";
+} from "../config/logger.config.js";
 
 const { combine, colorize, label, printf, splat, timestamp } = winston.format;
 
@@ -25,7 +25,7 @@ winstonLogger.add(esTransport);
 const pinoLogger = pino(pinoConfig);
 // pinoLogger.debug("A debug message with structured data.", { user: "JohnDoe" });
 
-const httpLogger = pinoHttp({
+const httpLogger = (pinoHttp as any)({
   // Reuse an existing logger instance
   logger: pinoLogger,
 
@@ -92,9 +92,9 @@ const httpLogger = pinoHttp({
   // Define additional custom request properties
   customProps: function (req: Request, res: Response) {
     return {
-      customProp: req.customProp,
+      customProp: (req as any).customProp,
       // user request-scoped data is in res.locals for express applications
-      customProp2: res.locals.myCustomData,
+      customProp2: (res as any).locals?.myCustomData,
     };
   },
 });

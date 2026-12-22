@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { MongoClient } from "mongodb";
-import Env from "./config/env";
+import Env from "./config/env.js";
 
 // function hashCollection(db, name) {
 //     const cursor = db[name].find({}, { _id: 1 }).sort({ _id: 1 });

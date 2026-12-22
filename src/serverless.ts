@@ -1,8 +1,8 @@
 import serverless from "serverless-http";
-import app from "./app";
+import app from "./app.js";
 
 console.log("Starting NUKU API serverless...");
-module.exports.handler = serverless(app);
+export const handler = serverless(app);
 
 // const handler = serverless(app, { provider: "azure" });
 // module.exports.handler = async (context, req) => {

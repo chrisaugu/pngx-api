@@ -1,11 +1,12 @@
+export {};
 const {
   Worker,
   isMainThread,
   workerData,
   parentPort,
 } = require("node:worker_threads");
-const { news_fetcher } = require("../tasks");
-const logger = require("../libs/logger").winstonLogger;
+const { news_fetcher } = require("../tasks.js");
+const logger = require("../libs/logger.js").winstonLogger;
 
 // registering all tasks
 // worker.register("tasks.news_fetcher", tasks.news_fetcher);
@@ -65,7 +66,7 @@ async function start() {
     "https://www.postcourier.com.pg/wp-json/wp/v2/posts",
     "https://www.thenational.com.pg/wp-json/wp/v2/posts",
   ];
-  const news_posts = [];
+  const news_posts: any[] = [];
 
   console.log(NEWS_URLS);
 

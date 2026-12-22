@@ -6,7 +6,7 @@ import mongoose, {
   QueryWithHelpers,
   Schema,
 } from "mongoose";
-import { ICompany } from "../types/nuku";
+import { ICompany } from "../types/nuku.js";
 
 export interface ICompanyMethods {
   updateData(cb?: (err: any, res?: any) => void): any;
@@ -18,8 +18,11 @@ export interface ICompanyQueryHelpers {
   ): QueryWithHelpers<any, HydratedDocument<ICompany>, ICompanyQueryHelpers>;
 }
 
-export interface ICompanyModel
-  extends Model<ICompany, ICompanyQueryHelpers, ICompanyMethods> {
+export interface ICompanyModel extends Model<
+  ICompany,
+  ICompanyQueryHelpers,
+  ICompanyMethods
+> {
   findByCode(code: string, cb?: (err: any, res?: any) => void): any;
   findByName(name: string): any;
 }
@@ -75,7 +78,6 @@ companySchema.pre<Query<any, HydratedDocument<ICompany>>>(
   /^find/,
   function (next) {
     this.select("-createdAt -updatedAt");
-    next();
   },
 );
 
