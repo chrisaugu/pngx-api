@@ -33,7 +33,6 @@ logs
 *.log
 .vercel
 coverage
-certs
 .clinic
 output
 package/build
