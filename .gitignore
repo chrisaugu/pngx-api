@@ -25,9 +25,11 @@ node_modules
 *.zip
 app
 logs/*
-
 .openode
 
+*.logs
+logs
+/lib
 *.log
 .vercel
 coverage
@@ -37,3 +39,4 @@ output
 package/build
 sdk
 .postman
+build

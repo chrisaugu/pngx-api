@@ -15,7 +15,7 @@ var requestOptions: RequestInit = {
 
 export type TAPIRequest = {};
 
-export type TAPIResponse<T> = {
+export type TApiResponse<T> = {
   status: number;
   message: string;
   symbols: string;
