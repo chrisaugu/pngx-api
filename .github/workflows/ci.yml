@@ -17,6 +17,35 @@ jobs:
     env:
       NODE_ENV: test
       PORT: 3000
+      HOST: "0.0.0.0"
+      APP_URL: "http://localhost:5000"
+      APP_NAME: "Nuku API"
+      APP_ENV: test
+      DEBUG_MODE: true
+      MONGODB_URI: "mongodb://admin:secretpassword@127.0.0.1:27017/pngx-db?authSource: admin"
+      MONGODB_URI_LOCAL: "mongodb://localhost:27017"
+      MONGODB_URI_REMOTE: "mongodb://mongo:7jwWt40aFifdQ5N8U1xRHhJ3MYBn692P@43.173.30.237:31076/?authSource: admin"
+      MONGODB_DB_NAME: "pngx-db"
+      BACKUP_PATH: "./mongodump"
+      REDIS_URL: "redis://127.0.0.1:6379"
+      REDIS_BACKEND_URL: "redis://127.0.0.1:6379"
+      REDIS_HOST: "localhost"
+      REDIS_PORT: "6379"
+      REDIS_USER: "default"
+      REDIS_PASSWORD: "62XYZ42fkK3BXuF2qMdccTH94UltWWkQ"
+      UPSTASH_REDIS_URL: "rediss://**********@unified-doe-29314.upstash.io:6379"
+      UPSTASH_REDIS_REST_URL: "https://unified-doe-29314.upstash.io"
+      UPSTASH_REDIS_REST_TOKEN: "**********"
+      CACHE_DURATION: "36000"
+      WEBHOOK_TOKEN: abc
+      MAX_TIME_DIFFERENCE: 60
+      API_KEY: 
+      API_SECRET: "secr3t"
+      LOG_LEVEL: debug 
+      LOG_FORMAT: combined
+      LOG_FILE: ./logs/app.log
+      LOG_DIR: ./logs
+      THREAD_COUNT: 3
 
     steps:
       - name: Checkout
