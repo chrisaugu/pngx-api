@@ -5,7 +5,7 @@ import {
   getStocks,
   getTicker,
   getTickers,
-  TAPIResponse,
+  TApiResponse,
   TCompany,
   TQuote,
   TTicker,
