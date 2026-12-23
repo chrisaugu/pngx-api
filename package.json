@@ -216,7 +216,6 @@
     "flow-bin": "^0.332.0",
     "flow-eslint": "^0.333.0",
     "flow-remove-types": "^2.332.0",
-    "git-commit-msg-linter": "^5.0.8",
     "husky": "^9.1.7",
     "jest": "^19.0.2",
     "lint-staged": "^16.3.4",
@@ -253,15 +252,11 @@
   },
   "allowScripts": {
     "@apollo/protobufjs@1.2.8": true,
-    "git-commit-msg-linter@5.0.8": true,
-    "msgpackr-extract@3.0.3": true,
-    "unrs-resolver@1.9.1": true,
     "@parcel/watcher@2.6.0": true,
     "puppeteer@25.17.0": true,
     "esbuild@0.28.2": true,
     "nodemon@1.19.4": true,
     "sqlite3@6.0.1": true,
-    "core-js@2.6.12": true,
-    "mongodb-memory-server@12.0.0": true
+    "core-js@2.6.12": true
   }
 }
