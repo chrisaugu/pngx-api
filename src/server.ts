@@ -1,6 +1,7 @@
 import express from "express";
 import "dotenv/config";
 import fs from "fs";
+import { Http2Server } from "http2";
 import http from "http";
 import https from "https";
 import ora from "ora";
@@ -14,7 +15,6 @@ import { createRedisIoClient as redis } from "./libs/redis.js";
 import debug from "debug";
 import { createGraphQLServer } from "./graphql-server.js";
 import { createMCPServer } from "./mcp-server.js";
-import { Http2Server } from "http2";
 
 debug("NUKU-API");
 
@@ -26,12 +26,14 @@ debug("NUKU-API");
 //   server = http.createServer(app);
 // } else {
 //   // stream data
-//   const options = {
-//     key: fs.readFileSync(path.join(import.meta.dirname, "certs", "nuku-key.pem")),
-//     cert: fs.readFileSync(path.join(import.meta.dirname, "certs", "nuku.pem")),
-//   };
+// const sslOptions: https.ServerOptions = {
+//   key: fs.readFileSync(path.join(import.meta.dirname, "certs", "privatekey.pem")),
+//   cert: fs.readFileSync(path.join(import.meta.dirname, "certs", "fullchain.pem")),
+//   // Include 'ca' only if your provider gave a separate intermediate bundle
+//   // ca: fs.readFileSync(path.join(__dirname, 'certs', 'ca_bundle.pem')),
+// };
 
-//   server = https.createServer(options, app);
+// server = https.createServer(sslOptions, app);
 // }
 
 /**
@@ -69,12 +71,12 @@ class Server {
     this.server = http.createServer(this.app);
     // } else {
     //   // stream data
-    //   const options = {
-    //     key: fs.readFileSync(path.join(import.meta.dirname, "certs", "nuku-key.pem")),
-    //     cert: fs.readFileSync(path.join(import.meta.dirname, "certs", "nuku.pem")),
-    //   };
+    // const options: https.ServerOptions = {
+    //   key: fs.readFileSync(path.join(import.meta.dirname, "../certs", "privatekey.pem")),
+    //   cert: fs.readFileSync(path.join(import.meta.dirname, "../certs", "fullchain.pem")),
+    // };
 
-    //   server = https.createServer(options, app);
+    // this.server = https.createServer(options, this.app as any);
     // }
 
     this.hostname = Env.HOST;

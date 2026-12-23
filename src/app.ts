@@ -44,6 +44,10 @@ import "./models/index.js";
 const app = express();
 
 app.use(express.static(path.join(import.meta.dirname, "docs")));
+app.use(
+  "/.well-known",
+  express.static(path.join(import.meta.dirname, "public/.well-known")),
+);
 app.use("/demo", express.static(path.join(import.meta.dirname, "demo")));
 app.use(express.static(path.join(import.meta.dirname, "images")));
 app.use(express.urlencoded({ extended: true }));
