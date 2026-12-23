@@ -1,11 +1,87 @@
 name: CI
 
-on: [push, pull_request]
+# on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
 
 env:
   FORCE_COLOR: 2
 
 jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    env:
+      NODE_ENV: test
+      PORT: 3000
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Verify build output
+        run: |
+          test -f build/index.js
+          test -d build/docs
+          test -d build/demo
+          echo "Build artifacts OK"
+
+      # ---- Option A: unit/integration tests (no server needed) ----
+      - name: Run tests
+        run: npm test
+
+      # ---- Option B: spin up the server and hit real endpoints ----
+      - name: Start server
+        run: |
+          node build/index.js > server.log 2>&1 &
+          echo "SERVER_PID=$!" >> $GITHUB_ENV
+
+      - name: Wait for server to be ready
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:${{ env.PORT }}/health; then
+              echo "Server is up"
+              exit 0
+            fi
+            echo "Waiting for server... ($i)"
+            sleep 1
+          done
+          echo "Server did not start in time"
+          cat server.log
+          exit 1
+
+      - name: Run API tests
+        run: npm run test:api
+
+      - name: Stop server
+        if: always()
+        run: |
+          if [ -n "$SERVER_PID" ]; then
+            kill $SERVER_PID 2>/dev/null || true
+          fi
+
+      - name: Upload server logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-logs
+          path: server.log
+
   test:
     name: Node ${{ matrix.node }}
     runs-on: ubuntu-latest
@@ -17,10 +93,10 @@ jobs:
 
     steps:
       - name: Clone repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v4
         with:
           node-version: "${{ matrix.node }}"
 
