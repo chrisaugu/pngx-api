@@ -21,7 +21,7 @@ const out = join(root, "..", "build");
 //         filter: (p) => exts.some((e) => p.endsWith(e)),
 //     });
 // }
-const folders = ["docs", "demo"];
+const folders = ["docs", "demo", "demo"];
 
 for (const folder of folders) {
   const from = join(src, folder);
