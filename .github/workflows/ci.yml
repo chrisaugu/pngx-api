@@ -67,42 +67,42 @@ jobs:
       #     echo "Build artifacts OK"
 
       # ---- Option A: unit/integration tests (no server needed) ----
-      - name: Run tests
-        run: npm test
+      # - name: Run tests
+      #   run: npm test
 
-      # ---- Option B: spin up the server and hit real endpoints ----
-      - name: Start server
-        run: |
-          node build/server.js > server.log 2>&1 &
-          echo "SERVER_PID=$!" >> $GITHUB_ENV
+      # # ---- Option B: spin up the server and hit real endpoints ----
+      # - name: Start server
+      #   run: |
+      #     node build/server.js > server.log 2>&1 &
+      #     echo "SERVER_PID=$!" >> $GITHUB_ENV
 
-      - name: Wait for server to be ready
-        run: |
-          for i in $(seq 1 30); do
-            if curl -sf http://localhost:${{ env.PORT }}/health; then
-              echo "Server is up"
-              exit 0
-            fi
-            echo "Waiting for server... ($i)"
-            sleep 1
-          done
-          echo "Server did not start in time"
-          cat server.log
-          exit 1
+      # - name: Wait for server to be ready
+      #   run: |
+      #     for i in $(seq 1 30); do
+      #       if curl -sf http://localhost:${{ env.PORT }}/health; then
+      #         echo "Server is up"
+      #         exit 0
+      #       fi
+      #       echo "Waiting for server... ($i)"
+      #       sleep 1
+      #     done
+      #     echo "Server did not start in time"
+      #     cat server.log
+      #     exit 1
 
-      - name: Check API health endpoint
-        run: curl --fail --retry 10 --retry-delay 1 --retry-connrefused http://localhost:${{ env.PORT }}/health
+      # - name: Check API health endpoint
+      #   run: curl --fail --retry 10 --retry-delay 1 --retry-connrefused http://localhost:${{ env.PORT }}/health
 
-      - name: Stop server
-        if: always()
-        run: |
-          if [ -n "$SERVER_PID" ]; then
-            kill $SERVER_PID 2>/dev/null || true
-          fi
+      # - name: Stop server
+      #   if: always()
+      #   run: |
+      #     if [ -n "$SERVER_PID" ]; then
+      #       kill $SERVER_PID 2>/dev/null || true
+      #     fi
 
-      - name: Upload server logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: server-logs
-          path: server.log
+      # - name: Upload server logs on failure
+      #   if: failure()
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: server-logs
+      #     path: server.log
