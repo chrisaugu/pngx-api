@@ -68,15 +68,22 @@ class Server {
     this.app = app;
     this.apps = new Map();
 
-    this.server = http.createServer(this.app);
+    // this.server = http.createServer(this.app);
     // } else {
-    //   // stream data
-    // const options: https.ServerOptions = {
-    //   key: fs.readFileSync(path.join(import.meta.dirname, "../certs", "privatekey.pem")),
-    //   cert: fs.readFileSync(path.join(import.meta.dirname, "../certs", "fullchain.pem")),
-    // };
+    // stream data
+    const options: https.ServerOptions = {
+      key: fs.readFileSync(
+        path.join(import.meta.dirname, "../certs", "private.key"),
+      ),
+      cert: fs.readFileSync(
+        path.join(import.meta.dirname, "../certs", "certificate.crt"),
+      ),
+      ca: fs.readFileSync(
+        path.join(import.meta.dirname, "../certs", "ca_bundle.crt"),
+      ),
+    };
 
-    // this.server = https.createServer(options, this.app as any);
+    this.server = https.createServer(options, this.app as any);
     // }
 
     this.hostname = Env.HOST;
