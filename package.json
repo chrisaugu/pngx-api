@@ -7,7 +7,7 @@
   "type": "module",
   "types": "types/index.d.ts",
   "engines": {
-    "node": "v24.18.0"
+    "node": ">=24.18.0 <25.0.0"
   },
   "bin": {
     "nuku-server": "bin/nuku-server"
@@ -68,9 +68,6 @@
     "update-version": "node scripts/update-version.js",
     "check-version": "node scripts/check-version-consistency.js",
     "inspector": "npx @modelcontextprotocol/inspector build/stdio.js"
-  },
-  "xlint-staged": {
-    "**/*": "prettier --write --ignore-unknown"
   },
   "repository": {
     "type": "git",
