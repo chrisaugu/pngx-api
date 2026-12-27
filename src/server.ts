@@ -69,6 +69,7 @@ class Server {
       this.app = app;
       this.apps = new Map();
 
+      this.scheme = "http";
       this.server = http.createServer(this.app);
     } else {
       // stream data
