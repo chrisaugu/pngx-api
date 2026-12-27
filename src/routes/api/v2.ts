@@ -449,9 +449,9 @@ router.get("/stocks/historicals/:code", cache(10), function (req, res) {
     });
   }
   const code = String(req.params.code);
-  const date = String(req.query.date);
-  const start = String(req.query.start);
-  const end = String(req.query.end);
+  const date = req.query.date && String(req.query.date);
+  const start = req.query.start && String(req.query.start);
+  const end = req.query.end && String(req.query.end);
   const limit = parseInt(String(req.query.limit));
   const sort = parseInt(String(req.query.sort));
   const skip = parseInt(String(req.query.skip));
@@ -465,7 +465,7 @@ router.get("/stocks/historicals/:code", cache(10), function (req, res) {
     date: new Date().toDateString(),
   };
 
-  if (date) {
+  if (date != null && date != undefined) {
     dateStr["date"] = new Date(date).toDateString();
 
     if (Number.isInteger(Number(date))) {
@@ -477,8 +477,10 @@ router.get("/stocks/historicals/:code", cache(10), function (req, res) {
     }
   }
 
-  if (start) {
-    Object.assign(dateStr["date"], { start: new Date(start).toDateString() });
+  if (start != null && start != undefined) {
+    Object.assign(dateStr["date"], {
+      start: new Date(start).toDateString(),
+    });
 
     if (Number.isInteger(Number(start))) {
       stock.where({ date: { $gte: start } });
@@ -486,7 +488,7 @@ router.get("/stocks/historicals/:code", cache(10), function (req, res) {
       stock.where({ date: { $gte: new Date(start) } });
     }
   }
-  if (end) {
+  if (end != null && end != undefined) {
     Object.assign(dateStr["date"], {
       end: new Date(end).toDateString(),
     });
