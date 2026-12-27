@@ -65,10 +65,10 @@ class Server {
    */
   constructor(app: Express.Application) {
     logger.debug("Starting NUKU API server...");
-    if (env.NODE_ENV === "development") {
-      this.app = app;
-      this.apps = new Map();
+    this.app = app;
+    this.apps = new Map();
 
+    if (env.NODE_ENV === "development") {
       this.scheme = "http";
       this.server = http.createServer(this.app);
     } else {
