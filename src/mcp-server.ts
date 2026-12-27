@@ -9,6 +9,7 @@ import {
   McpError,
   ListResourcesRequestSchema,
   ReadResourceRequestSchema,
+  isInitializeRequest,
 } from "@modelcontextprotocol/sdk/types.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -23,8 +24,24 @@ import {
   IQuote,
   MarketStatus,
 } from "./types/nuku.js";
+// import { createMcpExpressApp } from '@modelcontextprotocol/express';
+// import { toNodeHandler } from '@modelcontextprotocol/node';
+// import { createMcpHandler, McpServer as McpServer2 } from '@modelcontextprotocol/server';
+import { env } from "./config/env.js";
 
-const NUKU_API_BASE = "http://localhost:5000/api/v2";
+// const handler = createMcpHandler(() => {
+//   const server = new McpServer2({ name: 'notes', version: '1.0.0' });
+//   server.registerTool('add-note', { description: 'Append a note', inputSchema: z.object({ text: z.string() }) }, async ({ text }) => ({
+//     content: [{ type: 'text', text: `Saved: ${text}` }]
+//   }));
+//   return server;
+// });
+
+// const app = createMcpExpressApp();
+// const node = toNodeHandler(handler);
+// app.all('/mcp', (req, res) => void node(req, res, req.body));
+
+const NUKU_API_BASE = env.APP_URL + "/api/v2";
 const USER_AGENT = "nuku-mcp-server/1.0";
 const HTTP_PORT = 3000;
 
@@ -99,11 +116,8 @@ function formatIndex(index: IIndex) {
  * Attach a stateful MCP endpoint to an existing Express app.
  * The shared mcpServer instance is connected once; all requests
  * are forwarded to it via the same transport.
- *
- * @param {import("express").Application} app
- * @returns {Promise<import("express").Application>}
  */
-async function createMCPServer(app: express.Application) {
+function createMCPServer(app?: express.Application) {
   const mcpServer = new McpServer({
     name: "nuku-mcp-server",
     version: "1.0.0",
@@ -113,9 +127,33 @@ async function createMCPServer(app: express.Application) {
     // },
   });
 
-  const transport = new StreamableHTTPServerTransport({
-    sessionIdGenerator: () => randomUUID(),
-  });
+  mcpServer.registerTool(
+    "get_status",
+    {
+      description: "Check system status",
+      inputSchema: { service: z.string() },
+    },
+    async ({ service }) => ({
+      content: [{ type: "text", text: `${service} is healthy` }],
+    }),
+  );
+
+  // const sessions = new Map();
+
+  // On initialize request:
+  // if (!sessionId && isInitializeRequest(req.body)) {
+  // const transport = new StreamableHTTPServerTransport({
+  //   sessionIdGenerator: undefined
+  //   // sessionIdGenerator: () => randomUUID(),
+  //   // onsessioninitialized: (id) => {
+  //   //   sessions.set(id, transport)
+  //   // }
+  // });
+
+  // await server.connect(transport);
+  // await transport.handleRequest(req, res, req.body);
+  // return;
+  // }
 
   // ---------------------------------------------------------------------------
   // NUKU MCP PROMPTS — STOCK MARKET & INVESTMENT RESEARCH
@@ -1047,20 +1085,37 @@ async function createMCPServer(app: express.Application) {
     },
   );
 
-  await mcpServer.connect(transport);
+  // // Subsequent requests: route by sessionId
+  // const transport = sessions.get(sessionId);
+  // if (transport) {
+  //   await transport.handleRequest(req, res, req.body);
+  // }
 
-  app.post("/mcp", async (req, res) => {
-    try {
-      await transport.handleRequest(req, res, req.body);
-    } catch (error) {
-      console.error("MCP request error:", error);
-      if (!res.headersSent) {
-        res.status(500).json({ error: "Internal Server Error" });
-      }
-    }
-  });
+  // const server = getServer(); // must be a new instance
+  // res.on('close', () => { transport.close(); server.close(); });
+  // await server.connect(transport);
+  // await transport.handleRequest(req, res, req.body); // note the third parameter
 
-  return app;
+  // app.all("/mcp", async (req, res) => {
+  //   try {
+  //     await mcpServer.connect(transport);
+  //     await transport.handleRequest(req, res, req.body);
+  //     // Clean up both when the HTTP connection finishes
+  //     res.on('close', () => {
+  //       transport.close();
+  //       mcpServer.close();
+  //     });
+  //   } catch (error) {
+  //     console.error("MCP request error:", error);
+  //     if (!res.headersSent) {
+  //       res.status(500).json({ error: "Internal Server Error" });
+  //     }
+  //   }
+  // });
+
+  // return app;
+
+  return mcpServer;
 }
 
 // ---------------------------------------------------------------------------

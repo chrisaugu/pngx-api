@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "bitchat-android Docs": {
+      "type": "http",
+      "url": "https://gitmcp.io/permissionlesstech/bitchat-android",
+      "tools": ["*"]
+    },
+    "filesystem": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "C:\\Users\\Christian.Augustyn\\Projects\\HamasStret"
+      ],
+      "tools": ["*"]
+    },
+    "sequential-thinking": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "tools": ["*"]
+    },
+    "nuku-server-mcp": {
+      "type": "http",
+      "url": "http://localhost:5000/mcp",
+      "tools": ["*"]
+    },
+    "nuku-server-mcp-prod": {
+      "url": "https://nuku-api.fantastixpng.xyz/mcp",
+      "type": "http"
+    }
+  }
+}

@@ -9,7 +9,7 @@ import os from "os";
 import path from "path";
 import cluster from "cluster";
 import app from "./app.js";
-import Env from "./config/env.js";
+import { env } from "./config/env.js";
 import { winstonLogger as logger } from "./libs/logger.js";
 import { createRedisIoClient as redis } from "./libs/redis.js";
 import debug from "debug";
@@ -22,7 +22,7 @@ debug("NUKU-API");
 // const websocket = require("./routes/ws.js");
 // const socket = require("./routes/socket.js");
 
-// if (Env.NODE_ENV === "dev") {
+// if (env.NODE_ENV === "dev") {
 //   server = http.createServer(app);
 // } else {
 //   // stream data
@@ -54,6 +54,7 @@ class Server {
    *
    */
   private port: number;
+  private scheme: string;
 
   private app: Express.Application;
   private apps: Map<string, Express.Application>;
@@ -64,9 +65,9 @@ class Server {
    */
   constructor(app: Express.Application) {
     logger.debug("Starting NUKU API server...");
-    // if (Env.NODE_ENV === "dev") {
-    this.app = app;
-    this.apps = new Map();
+    if (env.NODE_ENV === "development") {
+      this.app = app;
+      this.apps = new Map();
 
     // this.server = http.createServer(this.app);
     // } else {
@@ -85,11 +86,12 @@ class Server {
 	cert: fs.readFileSync('/etc/letsencrypt/live/nuku-api.fantastixpng.xyz/fullchain.pem')
     };
 
-    this.server = https.createServer(options, this.app as any);
-    // }
+      this.scheme = "https";
+      this.server = https.createServer(options, this.app as any);
+    }
 
-    this.hostname = Env.HOST;
-    this.port = Env.PORT;
+    this.hostname = env.HOST;
+    this.port = env.PORT;
 
     // this.listenForEvents();
     this.setupSignalListeners();
@@ -122,7 +124,7 @@ class Server {
     const listeningAddress =
       typeof address === "object" && address ? address.address : this.hostname;
     const localAddress = `${listeningAddress}:${listeningPort}`;
-    const localHttpAddress = `http://${localAddress}`;
+    const localHttpAddress = `${this.scheme}://${localAddress}`;
     const localWsAddress = `ws://${localAddress}`;
     // else if (typeof details === "object" && details.port) {
     //   const address = details.address === "::" ? "localhost" : details.address;
@@ -226,7 +228,7 @@ class Server {
           uptime: process.uptime(),
           message: "OK",
           timestamp: Date.now(),
-          environment: Env.NODE_ENV,
+          environment: env.NODE_ENV,
           status: "healthy",
         };
 
@@ -303,10 +305,10 @@ createGraphQLServer(app, server.server).catch((error) => {
   process.exit(1);
 });
 
-createMCPServer(app).catch((error) => {
-  console.error("Failed to start server:", error);
-  process.exit(1);
-});
+// createMCPServer(app).catch((error) => {
+//   console.error("Failed to start server:", error);
+//   process.exit(1);
+// });
 
 server.start();
 // Worker processes share the server

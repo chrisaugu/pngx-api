@@ -27,13 +27,9 @@ import { winstonLogger as logger } from "../libs/logger.js";
 import { createRedisIoClient as redis } from "../libs/redis.js";
 import holidays from "../data/trade_holidays.json" with { type: "json" };
 import { isSameDay } from "date-fns/isSameDay";
-import { ICompany } from "../types/nuku.js";
+import { ICompany, WorkerInput, WorkerOutput } from "../types/nuku.js";
 
 const router = express.Router();
-const childNewsWorkerPath = path.resolve(
-  process.cwd(),
-  "./jobs/news_aggregator.js",
-);
 
 /**
  * GET /api/v2/companies
@@ -744,7 +740,7 @@ async function getStockTickersByCode(req: Request, res: Response) {
   });
 }
 
-function fetchNews() {
+function fetchNews(data?: WorkerInput): Promise<WorkerOutput> {
   return new Promise((resolve, reject) => {
     logger.info("[Main_Thread]: Retrieving news");
 
@@ -752,10 +748,16 @@ function fetchNews() {
       page: 1,
     };
 
-    const worker = new Worker(childNewsWorkerPath);
+    // const childNewsWorkerPath = path.resolve(
+    //   process.cwd(),
+    //   "./jobs/news_aggregator.js",
+    // );
+    const workerUrl = new URL("./jobs/news_aggregator.js", import.meta.url);
+    const worker = new Worker(workerUrl, { workerData: data });
+    // const worker = new Worker(childNewsWorkerPath);
     worker.postMessage(payload);
 
-    worker.on("message", resolve);
+    worker.on("message", (result: WorkerOutput) => resolve(result));
 
     worker.on("error", reject);
 

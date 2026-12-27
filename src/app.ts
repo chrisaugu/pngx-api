@@ -40,6 +40,8 @@ import apiRouter from "./routes/index.js";
 import webhookRouter from "./routes/webhook.js";
 import sseRouter from "./routes/sse.js";
 import "./models/index.js";
+import { createMCPServer } from "./mcp-server.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 
 const app = express();
 
@@ -234,6 +236,22 @@ app.use("/webhook", webhookRouter);
 app.use("/events", sseRouter);
 
 app.get("/ip", (request, response) => response.send(request.ip));
+
+app.post("/mcp", async (req, res) => {
+  const server = createMCPServer();
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined, // Stateless mode
+  });
+
+  // Clean up both when the HTTP connection finishes
+  res.on("close", () => {
+    transport.close();
+    server.close();
+  });
+
+  await server.connect(transport);
+  await transport.handleRequest(req, res, req.body);
+});
 
 var pets = [
   { id: 1, name: "Tobi" },

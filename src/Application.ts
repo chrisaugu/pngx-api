@@ -1,8 +1,10 @@
-const express = require("express");
-const { EventEmitter } = require("node:events");
-const http = require("node:http");
+import express from "express";
+import { EventEmitter } from "node:events";
+import http from "node:http";
 
 const appEvents = ["starting", "started", "stopping", "stopped"];
+
+type Middleware = {};
 
 class NativeApp {
   middlewares: Array<(req: any, res: any, next: () => void) => void>;
@@ -32,20 +34,20 @@ class NativeApp {
 
 class ServerApp {
   name = "";
-  #app;
-  #event;
+  private app;
+  private event;
 
   constructor() {
-    this.#app = express();
+    this.app = express();
 
-    this.#event = new EventEmitter();
-    this.#event.on("foo", () => console.log("a"));
-    this.#event.prependListener("foo", () => console.log("b"));
-    this.#event.emit("foo");
+    this.event = new EventEmitter();
+    this.event.on("foo", () => console.log("a"));
+    this.event.prependListener("foo", () => console.log("b"));
+    this.event.emit("foo");
   }
 
   getApp() {
-    return this.#app;
+    return this.app;
   }
 }
 

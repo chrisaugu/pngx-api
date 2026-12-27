@@ -12,3 +12,13 @@ sudo certbot certonly \
   --standalone \
   --preferred-profile shortlived \
   --ip-address 165.232.183.90
+
+sudo certbot --nginx -d fantastixpng.xyz
+
+sudo certbot certonly --standalone -d fantastixpng.xyz
+
+
+http://fantastixpng.xyz/.well-known/acme-challenge/wfOnZqx5BBwPdi3mBnNb-3y8ZOT7zcqBi9pStN26dWE
+
+Certificate is saved at: /etc/letsencrypt/live/nuku-api.fantastixpng.xyz/fullchain.pem
+Key is saved at:         /etc/letsencrypt/live/nuku-api.fantastixpng.xyz/privkey.pem
