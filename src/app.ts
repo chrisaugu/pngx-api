@@ -41,7 +41,7 @@ import webhookRouter from "./routes/webhook.js";
 import sseRouter from "./routes/sse.js";
 import "./models/index.js";
 import { createMCPServer } from "./mcp-server.js";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 
 const app = express();
 
