@@ -11,3 +11,9 @@ mongodump --config ./mongo.conf --db=pngx-db --out=/mongodump
 
 mongodump --uri="mongodb://mongo:7jwWt40aFifdQ5N8U1xRHhJ3MYBn692P@43.173.30.237:31076/?authSource=admin" --out=./mongodump
 mongorestore --db="mongodb://mongo:7jwWt40aFifdQ5N8U1xRHhJ3MYBn692P@43.173.30.237:31076/?authSource=admin" ./mongodump
+
+mongorestore --config ./mongo.conf --db=pngx-db ./mongodump
+
+sudo grep "Failed password" /var/log/auth.log
+sudo journalctl -u ssh | grep "Failed password"
+sudo grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -nr | head -n 10

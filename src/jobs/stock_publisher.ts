@@ -1,7 +1,6 @@
-export {};
-const { parentPort } = require("node:worker_threads");
-const { getStockData, getQuotes, getTickers } = require("../mockStockApi.js");
-const { createRedisIoClient } = require("../libs/redis.js");
+import { parentPort } from "node:worker_threads";
+import { getStockData, getQuotes, getTickers } from "../mockStockApi.js";
+import { createRedisIoClient } from "../libs/redis.js";
 
 const publisher = createRedisIoClient();
 const TIMEOUT = 2000;

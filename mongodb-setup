@@ -5,3 +5,9 @@ docker run -d \
   -e MONGO_INITDB_ROOT_USERNAME=admin \
   -e MONGO_INITDB_ROOT_PASSWORD=secretpassword \
   mongo:8.0
+
+docker run -d \
+  --name mongodb \
+  -p 27017:27017 \
+  -v mongodb-data:/data/db \
+  mongo:8.0

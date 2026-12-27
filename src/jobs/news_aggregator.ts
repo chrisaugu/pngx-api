@@ -1,12 +1,32 @@
-export {};
-const {
+import {
   Worker,
   isMainThread,
   workerData,
   parentPort,
-} = require("node:worker_threads");
-const { news_fetcher } = require("../tasks.js");
-const logger = require("../libs/logger.js").winstonLogger;
+} from "node:worker_threads";
+// import { news_fetcher } from "../tasks.js";
+import { winstonLogger as logger } from "../libs/logger.js";
+import type { WorkerInput, WorkerOutput } from "../types/nuku.js";
+
+// if (!parentPort) {
+//   throw new Error('This file must be run as a worker thread.');
+// }
+
+// const input = workerData as WorkerInput;
+// const startTs = performance.now();
+
+// // Simulate CPU-bound work
+// let total = 0;
+// for (let i = 0; i < input.iterations; i++) {
+//   total += Math.sqrt(i);
+// }
+
+// const output: WorkerOutput = {
+//   result: total,
+//   durationMs: performance.now() - startTs,
+// };
+
+// parentPort.postMessage(output);
 
 // registering all tasks
 // worker.register("tasks.news_fetcher", tasks.news_fetcher);

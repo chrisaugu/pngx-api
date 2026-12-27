@@ -217,3 +217,12 @@ export interface MarketStatus {
   holiday: string;
   source: string;
 }
+
+export interface WorkerInput {
+  iterations: number;
+}
+
+export interface WorkerOutput {
+  result: number;
+  durationMs: number;
+}

@@ -1,6 +1,6 @@
 {
   "chat.mcp.serverSampling": {
-    "nuku-mcp/.vscode/mcp.json: sequential-thinking": {
+    "nuku-api/.mcp.json: nuku-server-mcp-prod": {
       "allowedModels": []
     }
   }

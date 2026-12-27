@@ -1,8 +1,8 @@
-const fs = require("fs");
-const path = require("path");
+import fs from "fs";
+import path from "path";
 const hooman = require("hooman").default;
-const { parse_csv_to_json, normalize_data } = require("./utils");
-const { SYMBOLS } = require("./constants");
+import { parse_csv_to_json, normalize_data } from "./utils";
+import { SYMBOLS } from "./constants";
 
 (async () => {
   console.log("TARGET_URL");

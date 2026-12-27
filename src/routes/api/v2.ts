@@ -41,10 +41,10 @@ import holidays from "../../data/trade_holidays.json" with { type: "json" };
 import { isSameDay } from "date-fns/isSameDay";
 import lodash from "lodash";
 
-const childNewsWorkerPath = path.resolve(
-  process.cwd(),
-  "./jobs/news_aggregator.js",
-);
+// const childNewsWorkerPath = path.resolve(
+//   process.cwd(),
+//   "./jobs/news_aggregator.js",
+// );
 const base_url = new URL(BASE_URL);
 const { isDate } = lodash;
 const redisClient = redis();
@@ -1367,7 +1367,9 @@ function fetchNews(page: number) {
       page,
     };
 
-    const worker = new Worker(childNewsWorkerPath);
+    // const worker = new Worker(childNewsWorkerPath);
+    const workerUrl = new URL("../../jobs/news_aggregator.ts", import.meta.url);
+    const worker = new Worker(workerUrl);
     worker.postMessage(payload);
 
     worker.on("message", resolve);
