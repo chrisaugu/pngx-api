@@ -41,7 +41,7 @@ import { env } from "./config/env.js";
 // const node = toNodeHandler(handler);
 // app.all('/mcp', (req, res) => void node(req, res, req.body));
 
-const NUKU_API_BASE = env.APP_URL + "/api/v2";
+const NUKU_API_BASE = "https://nuku-api.fantastixpng.xyz/api/v2";
 const USER_AGENT = "nuku-mcp-server/1.0";
 const HTTP_PORT = 3000;
 
