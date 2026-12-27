@@ -72,15 +72,17 @@ class Server {
     // } else {
     // stream data
     const options: https.ServerOptions = {
-      key: fs.readFileSync(
-        path.join(import.meta.dirname, "../certs", "private.key"),
-      ),
-      cert: fs.readFileSync(
-        path.join(import.meta.dirname, "../certs", "certificate.crt"),
-      ),
-      ca: fs.readFileSync(
-        path.join(import.meta.dirname, "../certs", "ca_bundle.crt"),
-      ),
+      //key: fs.readFileSync(
+      //  path.join(import.meta.dirname, "../certs", "private.key"),
+      //),
+      //cert: fs.readFileSync(
+      //  path.join(import.meta.dirname, "../certs", "certificate.crt"),
+      //),
+      //ca: fs.readFileSync(
+      //  path.join(import.meta.dirname, "../certs", "ca_bundle.crt"),
+      //),
+	key: fs.readFileSync('/etc/letsencrypt/live/nuku-api.fantastixpng.xyz/privkey.pem'),
+	cert: fs.readFileSync('/etc/letsencrypt/live/nuku-api.fantastixpng.xyz/fullchain.pem')
     };
 
     this.server = https.createServer(options, this.app as any);
