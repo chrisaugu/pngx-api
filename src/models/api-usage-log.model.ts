@@ -20,7 +20,7 @@ const ApiUsageSchema = new mongoose.Schema<IAPIUsage>(
   },
 );
 // export type IAPIUsage = InferSchemaType<typeof WebhookSchema>;
-export type WebhookDocument = HydratedDocument<IAPIUsage>;
+export type ApiUsageDocument = HydratedDocument<IAPIUsage>;
 
 const ApiUsageLog = mongoose.model<IAPIUsage>("ApiUsageLog", ApiUsageSchema);
 export default ApiUsageLog;

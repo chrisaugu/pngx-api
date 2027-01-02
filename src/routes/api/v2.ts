@@ -442,86 +442,96 @@ router.get("/historicals/:code", (req, res) => {
   res.redirect(301, `/api/v2/stocks/historicals/${req.params.code}`);
 });
 router.get("/stocks/historicals/:code", cache(10), function (req, res) {
-  if (!req.params.code) {
+  const code = req.params.code;
+  if (!code) {
     return res.status(400).json({
       status: 400,
       message: "`code` is required",
     });
   }
-  const code = String(req.params.code);
-  const date = req.query.date && String(req.query.date);
-  const start = req.query.start && String(req.query.start);
-  const end = req.query.end && String(req.query.end);
-  const limit = parseInt(String(req.query.limit));
-  const sort = parseInt(String(req.query.sort));
-  const skip = parseInt(String(req.query.skip));
-  const fields = String(req.query.fields);
+  const date = req.query.date
+    ? Number.isInteger(req.query.date)
+      ? Number(req.query.date)
+      : String(req.query.date)
+    : undefined;
+  const start = req.query.start
+    ? Number.isInteger(req.query.start)
+      ? Number(req.query.start)
+      : String(req.query.start)
+    : undefined;
+  const end = req.query.end
+    ? Number.isInteger(req.query.end)
+      ? Number(req.query.end)
+      : String(req.query.end)
+    : undefined;
+  const limit = Number.isNaN(parseInt(String(req.query.limit), 10))
+    ? SYMBOLS.length
+    : parseInt(String(req.query.limit), 10); // default limit is 11 - current number of companies listed on PNGX.com.pg
+  const sort = parseInt(String(req.query.sort), 10) || 0;
+  const skip = parseInt(String(req.query.skip), 10) || 0; // skip number of days behind: 3: go 3 days behind
+  const fields = req.query.fields ? String(req.query.fields) : undefined;
 
-  const stock = Stock.find();
-  stock.where({ code: code });
-  stock.select("date code close high low open vol_today");
+  const query = Stock.find();
+  query.where({ code: code });
+  query.select("date code close high low open vol_today");
 
-  var dateStr = {
-    date: new Date().toDateString(),
-  };
+  const dateFilter: Record<string, Date> = {};
+  dateFilter["date"] = new Date();
 
-  if (date != null && date != undefined) {
-    dateStr["date"] = new Date(date).toDateString();
+  if (date) {
+    const $date = new Date(date);
 
-    if (Number.isInteger(Number(date))) {
-      // stock.where({ date: date });
-      stock.where("date", date);
-    } else {
-      // stock.where({ date: new Date(date) });
-      stock.where("date", new Date(date));
-    }
+    dateFilter["date"] = $date;
+    query.where({ date: $date });
+    // dateFilter.$eq = new Date(date);
+  }
+  // TODO: Fix date range
+  if (start) {
+    const $start = new Date(start);
+    Object.assign(dateFilter["date"], { start: $start });
+    query.where({ date: { $gte: $start } });
+    // dateFilter.$gte = new Date(start);
+  }
+  if (end) {
+    const $end = new Date(end);
+
+    Object.assign(dateFilter["date"], { end: $end });
+    query.where({ date: { $lte: $end } });
+    // dateFilter.$lte = new Date(end);
   }
 
-  if (start != null && start != undefined) {
-    Object.assign(dateStr["date"], {
-      start: new Date(start).toDateString(),
-    });
+  // if (Object.keys(dateFilter).length) {
+  //   query.where({ date: dateFilter });
+  // }
 
-    if (Number.isInteger(Number(start))) {
-      stock.where({ date: { $gte: start } });
-    } else {
-      stock.where({ date: { $gte: new Date(start) } });
-    }
-  }
-  if (end != null && end != undefined) {
-    Object.assign(dateStr["date"], {
-      end: new Date(end).toDateString(),
-    });
-
-    if (Number.isInteger(Number(end))) {
-      stock.where({ date: { $lte: end } });
-    } else {
-      stock.where({ date: { $lte: new Date(end) } });
-    }
+  // ?fields=bid,open
+  if (fields) {
+    query.select(fields.split(","));
   }
 
+  // ?sort=1
   if (sort) {
-    stock.sort({ date: sort ? -1 : 1 });
+    query.sort({ date: sort === 1 ? 1 : -1 });
   } else {
     // default sort descendence
-    stock.sort({ date: 1 });
+    query.sort({ date: -1 });
   }
 
+  // ?limit=12
   if (limit) {
-    stock.limit(limit);
+    query.limit(limit);
   }
 
+  // skip=
   if (skip) {
-    stock.skip(skip);
-    // dateStr['date'] = new Date(`2021-10-${new Date().getDate() + skip}`).toDateString();
+    query.skip(skip);
   }
 
-  if (fields) {
-    stock.select(fields.split(","));
+  if (code) {
+    query.where({ code: code });
   }
 
-  stock
-    .exec()
+  query
     .then(function (stocks) {
       const count = stocks.length == limit ? limit : stocks.length;
 
@@ -574,6 +584,10 @@ router.get("/stocks/historicals/:code", cache(10), function (req, res) {
     })
     .catch((err) => {
       console.log(err);
+      res.status(500).json({
+        status: 500,
+        reason: "Error occurred",
+      });
     });
 });
 
@@ -681,56 +695,62 @@ router.get(
  *
  * Date form
  */
-router.get("/stocks", cache(10), function (req, res) {
-  let date = req.query.date && String(req.query.date);
-  let start = req.query.start && String(req.query.start);
-  let end = req.query.end && String(req.query.end);
-  const limit = parseInt(String(req.query.limit)) || SYMBOLS.length; // default limit is 11 - current number of companies listed on PNGX.com.pg
-  const sort = parseInt(String(req.query.sort));
-  const skip = parseInt(String(req.query.skip)); // skip number of days behind: 3: go 3 days behind
-  const fields = String(req.query.fields);
-  const code = String(req.query.code || req.query.symbol || req.query.ticker);
+router.get("/stocks", cache(10), async function (req, res) {
+  const date = req.query.date
+    ? Number.isInteger(req.query.date)
+      ? Number(req.query.date)
+      : String(req.query.date)
+    : undefined;
+  const start = req.query.start
+    ? Number.isInteger(req.query.start)
+      ? Number(req.query.start)
+      : String(req.query.start)
+    : undefined;
+  const end = req.query.end
+    ? Number.isInteger(req.query.end)
+      ? Number(req.query.end)
+      : String(req.query.end)
+    : undefined;
+  const limit = Number.isNaN(parseInt(String(req.query.limit), 10))
+    ? SYMBOLS.length
+    : parseInt(String(req.query.limit), 10); // default limit is 11 - current number of companies listed on PNGX.com.pg
+  const sort = parseInt(String(req.query.sort), 10) || 0;
+  const skip = parseInt(String(req.query.skip), 10) || 0; // skip number of days behind: 3: go 3 days behind
+  const fields = req.query.fields ? String(req.query.fields) : undefined;
+  const code = req.query.code || req.query.symbol || req.query.ticker;
 
   logger.info("Retriving today's quotes");
 
   const query = Stock.find();
 
-  var dateStr = {
-    date: new Date().toDateString(),
-  };
+  const dateFilter: Record<string, Date> = {};
+  dateFilter["date"] = new Date();
 
-  if (date != null && date != undefined) {
-    if (Number.isInteger(Number(date))) {
-      date = String(date);
-    }
+  if (date) {
     const $date = new Date(date);
 
-    dateStr["date"] = $date.toDateString();
+    dateFilter["date"] = $date;
     query.where({ date: $date });
+    // dateFilter.$eq = new Date(date);
   }
-
   // TODO: Fix date range
-  if (start != null && start != undefined) {
-    console.log(start);
-    if (Number.isInteger(Number(start))) {
-      start = String(start);
-    }
+  if (start) {
     const $start = new Date(start);
-    console.log($start);
-
-    Object.assign(dateStr["date"], { start: $start.toDateString() });
+    Object.assign(dateFilter["date"], { start: $start });
     query.where({ date: { $gte: $start } });
+    // dateFilter.$gte = new Date(start);
   }
-
-  if (end != null && end != undefined) {
-    if (Number.isInteger(Number(end))) {
-      end = String(end);
-    }
+  if (end) {
     const $end = new Date(end);
 
-    Object.assign(dateStr["date"], { end: $end.toDateString() });
+    Object.assign(dateFilter["date"], { end: $end });
     query.where({ date: { $lte: $end } });
+    // dateFilter.$lte = new Date(end);
   }
+
+  // if (Object.keys(dateFilter).length) {
+  //   query.where({ date: dateFilter });
+  // }
 
   // ?fields=bid,open
   if (fields) {
@@ -739,7 +759,7 @@ router.get("/stocks", cache(10), function (req, res) {
 
   // ?sort=1
   if (sort) {
-    query.sort({ date: sort ? -1 : 1 });
+    query.sort({ date: sort === 1 ? 1 : -1 });
   } else {
     // default sort descendence
     query.sort({ date: -1 });
@@ -755,17 +775,16 @@ router.get("/stocks", cache(10), function (req, res) {
     query.skip(skip);
   }
 
-  if (code != null) {
+  if (code) {
     query.where({ code: code });
   }
 
   query
-    .exec()
     .then(function (stocks) {
-      logger.debug("Quotes retrieved", stocks);
+      logger.debug("Quotes retrieved");
       res.json({
         status: 200,
-        ...dateStr,
+        ...dateFilter,
         last_updated: stocks[0]?.date,
         count: stocks.length,
         data: stocks,
@@ -777,6 +796,10 @@ router.get("/stocks", cache(10), function (req, res) {
         stack: error.stack,
         params: req.params,
         query: req.query,
+      });
+      res.status(500).json({
+        status: 500,
+        error: "Failed to retrieve stocks",
       });
     });
 });
