@@ -226,3 +226,18 @@ export interface WorkerOutput {
   result: number;
   durationMs: number;
 }
+
+export interface StockQueryParams {
+  date?: string;
+  start?: string;
+  end?: string;
+  code?: string;
+  minPrice?: number;
+  maxPrice?: number;
+}
+export interface ListOptions {
+  fields?: string; // "bid,open"
+  sort?: 1 | -1;
+  limit?: number;
+  skip?: number;
+}
